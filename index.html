@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eternal Legends — Le Royaume des Immortels</title>
+  <meta name="description" content="Eternal Legends, jeu de collection et de Gacha fantastique.">
+  <style>
+    :root{color-scheme:dark;--bg:#09090d;--panel:#15151d;--panel2:#1d1b25;--red:#e33b4b;--gold:#e9c46a;--muted:#aaa6b5;--line:#34303d}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#42131d 0,#130d14 36%,var(--bg) 72%);color:#f7f2f4;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    header{padding:28px 18px;text-align:center;border-bottom:1px solid #48212a;background:#09090dbb}
+    .crest{font-size:38px}.eyebrow{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:11px;font-weight:800}
+    h1{font-family:Georgia,serif;font-size:clamp(30px,6vw,52px);margin:4px 0;color:#fff;text-shadow:0 2px 20px #c52b47}
+    header p{margin:0;color:#d4cbd0}
+    main{width:min(980px,calc(100% - 28px));margin:28px auto 60px;display:grid;grid-template-columns: minmax(0,1.1fr) minmax(280px,.9fr);gap:18px}
+    .panel{background:linear-gradient(145deg,#1b1821,#111117);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 14px 40px #0005}
+    h2{margin:0 0 12px;font-family:Georgia,serif;color:var(--gold)}label{display:block;color:#ddd5dc;font-size:13px;margin:12px 0 5px}
+    input{width:100%;padding:12px 13px;border:1px solid #48404d;border-radius:10px;background:#0d0d13;color:white;font:inherit;outline:none}
+    input:focus{border-color:var(--red);box-shadow:0 0 0 3px #e33b4b22}
+    button{border:0;border-radius:10px;padding:11px 15px;background:linear-gradient(120deg,#a91f35,#ed4856);color:white;font-weight:800;font:inherit;cursor:pointer}
+    button.secondary{background:#302b37;border:1px solid #514858}button:disabled{opacity:.55;cursor:wait}
+    .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.muted{color:var(--muted);font-size:13px}.status{margin-top:14px;padding:10px 12px;border-radius:10px;background:#24202b;color:#e8dfe6;min-height:42px}
+    .status.error{background:#401b24;color:#ffd9df}.status.ok{background:#183326;color:#c9f5d9}
+    .hero{min-height:100%;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(155deg,#32111b,#19131e 55%,#111117)}
+    .emblem{font-size:76px;text-align:center;margin:14px 0}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+    .stat{background:#0d0d13aa;border:1px solid #463440;border-radius:12px;padding:12px}.stat strong{display:block;font-size:22px;color:var(--gold)}
+    .hidden{display:none!important}.profileline{overflow-wrap:anywhere}.small{font-size:12px;color:#938c9a;margin-top:18px}
+    @media(max-width:720px){main{grid-template-columns:1fr}.hero{min-height:300px}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="crest">✦ ⚔ ✦</div>
+  <div class="eyebrow">Le Royaume des Immortels</div>
+  <h1>Eternal Legends</h1>
+  <p>Écris ta légende. Collectionne les immortels.</p>
+</header>
+<main>
+  <section class="panel" id="authPanel">
+    <h2>Portail des joueurs</h2>
+    <p class="muted">Crée ton compte ou connecte-toi pour retrouver ton profil en ligne.</p>
+    <label for="email">Adresse e-mail</label>
+    <input id="email" type="email" autocomplete="email" placeholder="toi@exemple.com">
+    <label for="password">Mot de passe</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="6 caractères minimum">
+    <div class="actions">
+      <button id="signupBtn">Créer mon compte</button>
+      <button class="secondary" id="loginBtn">Se connecter</button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite">Connexion au royaume en préparation…</div>
+    <p class="small">En créant un compte, tu acceptes que ton profil de jeu soit enregistré dans la base de données Eternal Legends.</p>
+  </section>
+
+  <section class="panel hidden" id="playerPanel">
+    <h2>Bienvenue dans le royaume</h2>
+    <p class="profileline muted" id="playerEmail"></p>
+    <div class="stats">
+      <div class="stat"><strong id="aurBalance">—</strong><span class="muted">Auréons (AUR)</span></div>
+      <div class="stat"><strong id="cardCount">—</strong><span class="muted">Cartes possédées</span></div>
+    </div>
+    <div class="actions"><button class="secondary" id="refreshBtn">Actualiser</button><button id="logoutBtn">Déconnexion</button></div>
+    <div class="status" id="playerStatus">Profil chargé.</div>
+  </section>
+
+  <aside class="panel hero">
+    <div>
+      <div class="eyebrow">Ton aventure commence ici</div>
+      <div class="emblem">🪽</div>
+      <h2>Les légendes t'attendent</h2>
+      <p class="muted">Les royaumes, les invocations Gacha et les rencontres entre joueurs arriveront dans les prochaines versions.</p>
+    </div>
+    <div class="small">Version de démarrage · Connexion Supabase</div>
+  </aside>
+</main>
+
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+  // Configuration publique du projet Supabase.
+  // La clé Publishable peut être utilisée côté navigateur.
+  const SUPABASE_URL = 'https://ciqoajlcxtiyygptwgib.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_rTVj-adPieBZBd192ZZrUA_8-dsWSRo';
+  const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+  const $ = (id) => document.getElementById(id);
+  const status = (message, type='') => {
+    $('status').textContent = message;
+    $('status').className = 'status ' + type;
+  };
+  const playerStatus = (message) => $('playerStatus').textContent = message;
+
+  async function loadPlayer(user) {
+    $('authPanel').classList.add('hidden');
+    $('playerPanel').classList.remove('hidden');
+    $('playerEmail').textContent = user.email || 'Joueur connecté';
+    $('aurBalance').textContent = '…';
+    $('cardCount').textContent = '…';
+
+    const [{data: wallet, error: walletError}, {count, error: cardsError}] = await Promise.all([
+      supabase.from('wallets').select('balance').eq('player_id', user.id).maybeSingle(),
+      supabase.from('player_cards').select('*', {count:'exact', head:true}).eq('player_id', user.id)
+    ]);
+
+    $('aurBalance').textContent = wallet?.balance ?? '0';
+    $('cardCount').textContent = count ?? '0';
+    if (walletError || cardsError) {
+      playerStatus('Compte connecté. Certaines données ne sont pas encore disponibles ; vérifie les politiques RLS.');
+    } else {
+      playerStatus('Profil et portefeuille chargés.');
+    }
+  }
+
+  $('signupBtn').addEventListener('click', async () => {
+    const email = $('email').value.trim();
+    const password = $('password').value;
+    if (!email || password.length < 6) return status('Entre un e-mail valide et un mot de passe de 6 caractères minimum.', 'error');
+    $('signupBtn').disabled = true;
+    const {data, error} = await supabase.auth.signUp({email, password});
+    $('signupBtn').disabled = false;
+    if (error) return status(error.message, 'error');
+    if (data.session) {
+      status('Compte créé ! Bienvenue dans Eternal Legends.', 'ok');
+      await loadPlayer(data.user);
+    } else {
+      status('Inscription enregistrée. Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.', 'ok');
+    }
+  });
+
+  $('loginBtn').addEventListener('click', async () => {
+    const email = $('email').value.trim();
+    const password = $('password').value;
+    if (!email || !password) return status('Entre ton e-mail et ton mot de passe.', 'error');
+    $('loginBtn').disabled = true;
+    const {data, error} = await supabase.auth.signInWithPassword({email, password});
+    $('loginBtn').disabled = false;
+    if (error) return status(error.message, 'error');
+    await loadPlayer(data.user);
+  });
+
+  $('logoutBtn').addEventListener('click', async () => {
+    const {error} = await supabase.auth.signOut();
+    if (error) return playerStatus(error.message);
+    $('playerPanel').classList.add('hidden');
+    $('authPanel').classList.remove('hidden');
+    status('Tu es déconnecté.', 'ok');
+  });
+
+  $('refreshBtn').addEventListener('click', async () => {
+    const {data:{user}} = await supabase.auth.getUser();
+    if (user) await loadPlayer(user);
+  });
+
+  const {data:{session}} = await supabase.auth.getSession();
+  if (session?.user) await loadPlayer(session.user);
+  else status('Prêt. Crée un compte ou connecte-toi.', 'ok');
+</script>
+</body>
+</html>
