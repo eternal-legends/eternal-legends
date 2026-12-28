@@ -8,7 +8,7 @@
   <style>
     :root{color-scheme:dark;--bg:#100c16;--panel:rgba(20,15,27,.94);--gold:#e5b85c;--red:#a52a35;--muted:#c7bdce}
     *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:system-ui,Segoe UI,Arial,sans-serif;color:#fff}
-    #game{position:fixed;inset:0}canvas{display:block}
+    #game{position:fixed;inset:0}canvas{display:block;touch-action:none}
     .panel{background:var(--panel);border:1px solid rgba(229,184,92,.42);border-radius:14px;box-shadow:0 12px 35px #0008;backdrop-filter:blur(8px)}
     #brand{position:fixed;top:14px;left:14px;padding:10px 14px;z-index:5;pointer-events:none}
     #brand strong{display:block;color:var(--gold);letter-spacing:.08em;font-size:15px}#brand small{color:#d8cfdf}
@@ -106,13 +106,26 @@
 
     async function startGame(authUser){
       if(user) return;
-      user=authUser;
-      playerState.name=safeName(authUser.user_metadata?.username || authUser.email?.split('@')[0] || 'Aventurier');
-      authBox.style.display='none';
-      init3D();
-      await joinRoom();
-      setStatus('Connecté · Place centrale',true);
-      addMessage('Système','Tu es arrivé sur la place centrale.');
+      try {
+        user=authUser;
+        playerState.name=safeName(authUser.user_metadata?.username || authUser.email?.split('@')[0] || 'Aventurier');
+        setStatus('Préparation de la place 3D…');
+        // Garder le portail visible tant que le moteur 3D n'a pas démarré.
+        init3D();
+        authBox.style.display='none';
+        setStatus('Connexion au monde…');
+        addMessage('Système','Tu es arrivé sur la place centrale.');
+        joinRoom().catch(err=>{
+          console.error('Supabase Realtime:',err);
+          setStatus('Monde 3D actif · multijoueur indisponible');
+        });
+      } catch(err) {
+        console.error('Démarrage Eternal Legends:',err);
+        user=null;
+        authBox.style.display='grid';
+        authMsg.textContent='Le moteur 3D ne démarre pas : '+(err?.message || 'erreur inconnue')+'. Essaie Chrome à jour et active l’accélération graphique.';
+        setStatus('Erreur de démarrage 3D');
+      }
     }
 
     function makeAvatar(name, color=0x5d83d6){
@@ -138,6 +151,12 @@
       camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,150);
       renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
       $('game').appendChild(renderer.domElement);
+      renderer.domElement.addEventListener('webglcontextlost',e=>{
+        e.preventDefault();
+        authBox.style.display='grid';
+        authMsg.textContent='Le navigateur a perdu l’affichage 3D (WebGL). Ferme les autres onglets puis recharge la page.';
+        setStatus('Affichage 3D interrompu');
+      });
       scene.add(new THREE.HemisphereLight(0xe5f2ff,0x6b5b4c,2));
       const sun=new THREE.DirectionalLight(0xffedce,2.1);sun.position.set(-12,22,10);sun.castShadow=true;scene.add(sun);
       const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
@@ -163,7 +182,7 @@
       localAvatar=makeAvatar(playerState.name,0x456fc5);scene.add(localAvatar);
       clock=new THREE.Clock();
       renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastPointerX=e.clientX;lastPointerY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
-      renderer.domElement.addEventListener('pointerup',()=>dragging=false);
+      renderer.domElement.addEventListener('pointerup',()=>dragging=false);\n      renderer.domElement.addEventListener('pointercancel',()=>dragging=false);\n      renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
       renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;cameraYaw-=(e.clientX-lastPointerX)*.006;cameraPitch=Math.max(.08,Math.min(.8,cameraPitch+(e.clientY-lastPointerY)*.003));lastPointerX=e.clientX;lastPointerY=e.clientY;});
       addEventListener('keydown',e=>{keys.add(e.code);if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();});
       addEventListener('keyup',e=>keys.delete(e.code));
