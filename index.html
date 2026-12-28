@@ -2,157 +2,270 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Eternal Legends — Le Royaume des Immortels</title>
-  <meta name="description" content="Eternal Legends, jeu de collection et de Gacha fantastique.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#120d18">
+  <title>Eternal Legends — Place centrale</title>
   <style>
-    :root{color-scheme:dark;--bg:#09090d;--panel:#15151d;--panel2:#1d1b25;--red:#e33b4b;--gold:#e9c46a;--muted:#aaa6b5;--line:#34303d}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#42131d 0,#130d14 36%,var(--bg) 72%);color:#f7f2f4;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-    header{padding:28px 18px;text-align:center;border-bottom:1px solid #48212a;background:#09090dbb}
-    .crest{font-size:38px}.eyebrow{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:11px;font-weight:800}
-    h1{font-family:Georgia,serif;font-size:clamp(30px,6vw,52px);margin:4px 0;color:#fff;text-shadow:0 2px 20px #c52b47}
-    header p{margin:0;color:#d4cbd0}
-    main{width:min(980px,calc(100% - 28px));margin:28px auto 60px;display:grid;grid-template-columns: minmax(0,1.1fr) minmax(280px,.9fr);gap:18px}
-    .panel{background:linear-gradient(145deg,#1b1821,#111117);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 14px 40px #0005}
-    h2{margin:0 0 12px;font-family:Georgia,serif;color:var(--gold)}label{display:block;color:#ddd5dc;font-size:13px;margin:12px 0 5px}
-    input{width:100%;padding:12px 13px;border:1px solid #48404d;border-radius:10px;background:#0d0d13;color:white;font:inherit;outline:none}
-    input:focus{border-color:var(--red);box-shadow:0 0 0 3px #e33b4b22}
-    button{border:0;border-radius:10px;padding:11px 15px;background:linear-gradient(120deg,#a91f35,#ed4856);color:white;font-weight:800;font:inherit;cursor:pointer}
-    button.secondary{background:#302b37;border:1px solid #514858}button:disabled{opacity:.55;cursor:wait}
-    .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.muted{color:var(--muted);font-size:13px}.status{margin-top:14px;padding:10px 12px;border-radius:10px;background:#24202b;color:#e8dfe6;min-height:42px}
-    .status.error{background:#401b24;color:#ffd9df}.status.ok{background:#183326;color:#c9f5d9}
-    .hero{min-height:100%;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(155deg,#32111b,#19131e 55%,#111117)}
-    .emblem{font-size:76px;text-align:center;margin:14px 0}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-    .stat{background:#0d0d13aa;border:1px solid #463440;border-radius:12px;padding:12px}.stat strong{display:block;font-size:22px;color:var(--gold)}
-    .hidden{display:none!important}.profileline{overflow-wrap:anywhere}.small{font-size:12px;color:#938c9a;margin-top:18px}
-    @media(max-width:720px){main{grid-template-columns:1fr}.hero{min-height:300px}}
+    :root{color-scheme:dark;--bg:#100c16;--panel:rgba(20,15,27,.94);--gold:#e5b85c;--red:#a52a35;--muted:#c7bdce}
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:system-ui,Segoe UI,Arial,sans-serif;color:#fff}
+    #game{position:fixed;inset:0}canvas{display:block}
+    .panel{background:var(--panel);border:1px solid rgba(229,184,92,.42);border-radius:14px;box-shadow:0 12px 35px #0008;backdrop-filter:blur(8px)}
+    #brand{position:fixed;top:14px;left:14px;padding:10px 14px;z-index:5;pointer-events:none}
+    #brand strong{display:block;color:var(--gold);letter-spacing:.08em;font-size:15px}#brand small{color:#d8cfdf}
+    #status{position:fixed;top:14px;right:14px;z-index:5;padding:9px 12px;font-size:12px;color:#d9f4d8}
+    #auth{position:fixed;inset:0;display:grid;place-items:center;z-index:20;background:linear-gradient(120deg,#09070de8,#1b101de8)}
+    #authCard{width:min(92vw,420px);padding:24px}
+    h1{font-size:25px;margin:0 0 6px;color:var(--gold)}p{color:var(--muted);line-height:1.45}
+    input,button{font:inherit}input{width:100%;padding:12px;border-radius:9px;border:1px solid #62536e;background:#100c16;color:#fff;margin:6px 0}
+    button{border:0;border-radius:9px;padding:11px 14px;background:linear-gradient(135deg,#a72e3a,#6d1d32);color:white;font-weight:700;cursor:pointer}
+    button.secondary{background:#393044;border:1px solid #695b73}button:disabled{opacity:.5;cursor:wait}
+    .actions{display:flex;gap:8px;margin-top:8px}.actions button{flex:1}
+    #authMsg{min-height:20px;font-size:13px;color:#ffcf9b}
+    #hud{position:fixed;left:14px;bottom:14px;z-index:6;padding:10px 12px;font-size:12px;color:#eee;max-width:min(360px,calc(100vw - 28px))}
+    #chat{position:fixed;right:14px;bottom:14px;width:min(330px,calc(100vw - 28px));height:270px;z-index:7;display:flex;flex-direction:column;padding:10px}
+    #chatHead{display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-weight:700;margin-bottom:6px}
+    #messages{overflow:auto;flex:1;font-size:13px;line-height:1.35;padding:4px 2px}
+    .msg{margin:4px 0;overflow-wrap:anywhere}.msg b{color:#f1c96e}
+    #chatForm{display:flex;gap:6px;margin-top:7px}#chatForm input{margin:0;min-width:0;padding:9px}#chatForm button{padding:8px 11px}
+    #mobilePad{position:fixed;left:14px;bottom:100px;z-index:8;display:none;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,42px);gap:4px}
+    #mobilePad button{padding:0;background:#211a2bcc;border:1px solid #8a718d;font-size:18px;touch-action:none}
+    #mobilePad .up{grid-column:2}#mobilePad .left{grid-column:1;grid-row:2}#mobilePad .down{grid-column:2;grid-row:2}#mobilePad .right{grid-column:3;grid-row:2}
+    #players{position:fixed;top:62px;right:14px;z-index:5;font-size:12px;padding:7px 10px}
+    @media(max-width:700px){#chat{height:210px;bottom:12px;right:10px;width:calc(100vw - 20px)}#hud{bottom:235px;left:10px}#mobilePad{display:grid;bottom:240px;left:10px}#brand{top:10px;left:10px}#status{top:10px;right:10px}}
   </style>
 </head>
 <body>
-<header>
-  <div class="crest">✦ ⚔ ✦</div>
-  <div class="eyebrow">Le Royaume des Immortels</div>
-  <h1>Eternal Legends</h1>
-  <p>Écris ta légende. Collectionne les immortels.</p>
-</header>
-<main>
-  <section class="panel" id="authPanel">
-    <h2>Portail des joueurs</h2>
-    <p class="muted">Crée ton compte ou connecte-toi pour retrouver ton profil en ligne.</p>
-    <label for="email">Adresse e-mail</label>
-    <input id="email" type="email" autocomplete="email" placeholder="toi@exemple.com">
-    <label for="password">Mot de passe</label>
-    <input id="password" type="password" autocomplete="current-password" placeholder="6 caractères minimum">
-    <div class="actions">
-      <button id="signupBtn">Créer mon compte</button>
-      <button class="secondary" id="loginBtn">Se connecter</button>
+  <div id="game"></div>
+  <div id="brand"><strong>ETERNAL LEGENDS</strong><small>Le Royaume des Immortels · Place centrale</small></div>
+  <div id="status" class="panel">Connexion en attente…</div>
+  <div id="players" class="panel">Joueurs : 0</div>
+  <div id="hud" class="panel">Déplacement : <b>W A S D</b> ou flèches · Souris pour orienter la caméra · Espace pour sauter.</div>
+
+  <div id="chat" class="panel">
+    <div id="chatHead"><span>Discussion de la place</span><span id="chatCount">En ligne</span></div>
+    <div id="messages"><div class="msg">Bienvenue sur la place centrale ! Respectez les autres joueurs.</div></div>
+    <form id="chatForm"><input id="chatInput" maxlength="180" placeholder="Écrire un message…" autocomplete="off"><button>Envoyer</button></form>
+  </div>
+
+  <div id="mobilePad">
+    <button class="up" data-key="KeyW">▲</button>
+    <button class="left" data-key="KeyA">◀</button>
+    <button class="down" data-key="KeyS">▼</button>
+    <button class="right" data-key="KeyD">▶</button>
+  </div>
+
+  <section id="auth">
+    <div id="authCard" class="panel">
+      <h1>ETERNAL LEGENDS</h1>
+      <strong>Rejoins la place centrale</strong>
+      <p>Connecte-toi avec le compte créé sur ton site Eternal Legends. Les joueurs connectés à la même place pourront se voir et discuter.</p>
+      <input id="email" type="email" placeholder="Adresse e-mail" autocomplete="email">
+      <input id="password" type="password" placeholder="Mot de passe" autocomplete="current-password">
+      <div class="actions"><button id="loginBtn">Se connecter</button><button id="signupBtn" class="secondary">Créer un compte</button></div>
+      <div id="authMsg"></div>
+      <p style="font-size:11px">Prototype multijoueur : utilise uniquement ton compte de jeu. Ne communique jamais ton mot de passe.</p>
     </div>
-    <div class="status" id="status" role="status" aria-live="polite">Connexion au royaume en préparation…</div>
-    <p class="small">En créant un compte, tu acceptes que ton profil de jeu soit enregistré dans la base de données Eternal Legends.</p>
   </section>
 
-  <section class="panel hidden" id="playerPanel">
-    <h2>Bienvenue dans le royaume</h2>
-    <p class="profileline muted" id="playerEmail"></p>
-    <div class="stats">
-      <div class="stat"><strong id="aurBalance">—</strong><span class="muted">Auréons (AUR)</span></div>
-      <div class="stat"><strong id="cardCount">—</strong><span class="muted">Cartes possédées</span></div>
-    </div>
-    <div class="actions"><button class="secondary" id="refreshBtn">Actualiser</button><button id="logoutBtn">Déconnexion</button></div>
-    <div class="status" id="playerStatus">Profil chargé.</div>
-  </section>
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-  <aside class="panel hero">
-    <div>
-      <div class="eyebrow">Ton aventure commence ici</div>
-      <div class="emblem">🪽</div>
-      <h2>Les légendes t'attendent</h2>
-      <p class="muted">Les royaumes, les invocations Gacha et les rencontres entre joueurs arriveront dans les prochaines versions.</p>
-    </div>
-    <div class="small">Version de démarrage · Connexion Supabase</div>
-  </aside>
-</main>
+    // Configuration publique du projet Supabase existant.
+    const SUPABASE_URL = 'https://ciqoajlcxtiyygptwgib.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_rTVj-adPieBZBd192ZZrUA_8-dsWSRo';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-<script type="module">
-  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+    const $ = (id) => document.getElementById(id);
+    const authBox = $('auth'), authMsg = $('authMsg'), statusBox = $('status');
+    let user = null, channel = null, connected = false;
+    let scene, camera, renderer, clock, localAvatar, ground;
+    const remotePlayers = new Map();
+    const keys = new Set();
+    const playerState = { x:0, z:3, yaw:0, y:0, name:'Aventurier' };
+    let cameraYaw = 0, cameraPitch = 0.28, dragging = false, lastPointerX = 0, lastPointerY = 0;
+    let lastBroadcast = 0, lastPresence = 0, jumpVelocity = 0, onGround = true;
 
-  // Configuration publique du projet Supabase.
-  // La clé Publishable peut être utilisée côté navigateur.
-  const SUPABASE_URL = 'https://ciqoajlcxtiyygptwgib.supabase.co';
-  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_rTVj-adPieBZBd192ZZrUA_8-dsWSRo';
-  const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    function setStatus(s, good=false){statusBox.textContent=s;statusBox.style.color=good?'#b9f5bd':'#ffd09b';}
+    function safeName(s){return String(s||'Aventurier').replace(/[<>]/g,'').slice(0,18)||'Aventurier';}
 
-  const $ = (id) => document.getElementById(id);
-  const status = (message, type='') => {
-    $('status').textContent = message;
-    $('status').className = 'status ' + type;
-  };
-  const playerStatus = (message) => $('playerStatus').textContent = message;
+    $('loginBtn').onclick = async () => {
+      authMsg.textContent = 'Connexion…';
+      const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+      if(error){authMsg.textContent=error.message;return;}
+      await startGame(data.user);
+    };
+    $('signupBtn').onclick = async () => {
+      authMsg.textContent = 'Création du compte…';
+      const {data,error}=await supabase.auth.signUp({email:$('email').value.trim(),password:$('password').value});
+      if(error){authMsg.textContent=error.message;return;}
+      if(data.session) await startGame(data.user);
+      else authMsg.textContent='Compte créé. Vérifie ton e-mail si la confirmation est demandée, puis connecte-toi.';
+    };
+    supabase.auth.onAuthStateChange((_event, session)=>{ if(session?.user && !user) startGame(session.user); });
 
-  async function loadPlayer(user) {
-    $('authPanel').classList.add('hidden');
-    $('playerPanel').classList.remove('hidden');
-    $('playerEmail').textContent = user.email || 'Joueur connecté';
-    $('aurBalance').textContent = '…';
-    $('cardCount').textContent = '…';
-
-    const [{data: wallet, error: walletError}, {count, error: cardsError}] = await Promise.all([
-      supabase.from('wallets').select('balance').eq('player_id', user.id).maybeSingle(),
-      supabase.from('player_cards').select('*', {count:'exact', head:true}).eq('player_id', user.id)
-    ]);
-
-    $('aurBalance').textContent = wallet?.balance ?? '0';
-    $('cardCount').textContent = count ?? '0';
-    if (walletError || cardsError) {
-      playerStatus('Compte connecté. Certaines données ne sont pas encore disponibles ; vérifie les politiques RLS.');
-    } else {
-      playerStatus('Profil et portefeuille chargés.');
+    async function startGame(authUser){
+      if(user) return;
+      user=authUser;
+      playerState.name=safeName(authUser.user_metadata?.username || authUser.email?.split('@')[0] || 'Aventurier');
+      authBox.style.display='none';
+      init3D();
+      await joinRoom();
+      setStatus('Connecté · Place centrale',true);
+      addMessage('Système','Tu es arrivé sur la place centrale.');
     }
-  }
 
-  $('signupBtn').addEventListener('click', async () => {
-    const email = $('email').value.trim();
-    const password = $('password').value;
-    if (!email || password.length < 6) return status('Entre un e-mail valide et un mot de passe de 6 caractères minimum.', 'error');
-    $('signupBtn').disabled = true;
-    const {data, error} = await supabase.auth.signUp({email, password});
-    $('signupBtn').disabled = false;
-    if (error) return status(error.message, 'error');
-    if (data.session) {
-      status('Compte créé ! Bienvenue dans Eternal Legends.', 'ok');
-      await loadPlayer(data.user);
-    } else {
-      status('Inscription enregistrée. Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.', 'ok');
+    function makeAvatar(name, color=0x5d83d6){
+      const group=new THREE.Group();
+      const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.82});
+      const body=new THREE.Mesh(new THREE.BoxGeometry(.72,.9,.38),mat(color)); body.position.y=1.05; group.add(body);
+      const head=new THREE.Mesh(new THREE.BoxGeometry(.58,.58,.58),mat(0xf0c7a2)); head.position.y=1.82; group.add(head);
+      const hair=new THREE.Mesh(new THREE.BoxGeometry(.6,.17,.6),mat(0x30202a));hair.position.y=2.15;group.add(hair);
+      const legMat=mat(0x292c3b);
+      for(const x of [-.2,.2]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.25,.68,.28),legMat);leg.position.set(x,.34,0);group.add(leg);}
+      const armMat=mat(color);
+      for(const x of [-.49,.49]){const arm=new THREE.Mesh(new THREE.BoxGeometry(.23,.72,.25),armMat);arm.position.set(x,1.08,0);group.add(arm);}
+      const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=128;
+      const ctx=labelCanvas.getContext('2d');ctx.clearRect(0,0,512,128);ctx.font='bold 54px Arial';ctx.textAlign='center';ctx.fillStyle='#ffffff';ctx.strokeStyle='#24152c';ctx.lineWidth=10;ctx.strokeText(name,256,78);ctx.fillText(name,256,78);
+      const tex=new THREE.CanvasTexture(labelCanvas);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
+      sprite.scale.set(2.4,.6,1);sprite.position.y=2.75;group.add(sprite);
+      group.userData.parts={body,legs:group.children.filter((o,i)=>i===4||i===5)};
+      return group;
     }
-  });
 
-  $('loginBtn').addEventListener('click', async () => {
-    const email = $('email').value.trim();
-    const password = $('password').value;
-    if (!email || !password) return status('Entre ton e-mail et ton mot de passe.', 'error');
-    $('loginBtn').disabled = true;
-    const {data, error} = await supabase.auth.signInWithPassword({email, password});
-    $('loginBtn').disabled = false;
-    if (error) return status(error.message, 'error');
-    await loadPlayer(data.user);
-  });
+    function init3D(){
+      scene=new THREE.Scene();scene.background=new THREE.Color(0x91b9d1);scene.fog=new THREE.Fog(0x91b9d1,28,90);
+      camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,150);
+      renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+      $('game').appendChild(renderer.domElement);
+      scene.add(new THREE.HemisphereLight(0xe5f2ff,0x6b5b4c,2));
+      const sun=new THREE.DirectionalLight(0xffedce,2.1);sun.position.set(-12,22,10);sun.castShadow=true;scene.add(sun);
+      const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
+      ground=new THREE.Mesh(new THREE.PlaneGeometry(120,120),mat(0x5c9b68));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+      const plaza=new THREE.Mesh(new THREE.CylinderGeometry(13,13,.18,12),mat(0xc8b89a));plaza.position.y=.08;plaza.receiveShadow=true;scene.add(plaza);
+      const center=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,.25,8),mat(0x8c6b9b));center.position.y=.25;scene.add(center);
+      const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(1.25),new THREE.MeshStandardMaterial({color:0x9c5de0,emissive:0x47166f,emissiveIntensity:.6,roughness:.25}));crystal.position.y=2.1;scene.add(crystal);
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(2.1,.09,8,48),mat(0xe5b85c));ring.rotation.x=Math.PI/2;ring.position.y=1.3;scene.add(ring);
+      // Maisons cubiques autour de la place
+      for(let i=0;i<10;i++){
+        const a=i/10*Math.PI*2, x=Math.cos(a)*21,z=Math.sin(a)*21;
+        const house=new THREE.Group();house.position.set(x,0,z);house.rotation.y=-a+Math.PI/2;
+        const wall=new THREE.Mesh(new THREE.BoxGeometry(5,3.6,4.5),mat([0xe5d3b5,0xc9d2df,0xd7b5a8,0xc8c0df][i%4]));wall.position.y=1.8;wall.castShadow=true;house.add(wall);
+        const roof=new THREE.Mesh(new THREE.ConeGeometry(3.8,2.4,4),mat(0x7d3440));roof.position.y=4.8;roof.rotation.y=Math.PI/4;roof.castShadow=true;house.add(roof);
+        const door=new THREE.Mesh(new THREE.BoxGeometry(.9,1.8,.12),mat(0x56372c));door.position.set(0,.9,2.31);house.add(door);scene.add(house);
+      }
+      // Arbres cubiques
+      for(let i=0;i<34;i++){
+        const a=i*2.399,r=27+(i%4)*4,x=Math.cos(a)*r,z=Math.sin(a)*r;
+        const trunk=new THREE.Mesh(new THREE.BoxGeometry(.55,2,.55),mat(0x68462e));trunk.position.set(x,1,z);scene.add(trunk);
+        const crown=new THREE.Mesh(new THREE.BoxGeometry(2.5,2.5,2.5),mat(i%2?0x397b48:0x4c8d52));crown.position.set(x,3,z);scene.add(crown);
+      }
+      localAvatar=makeAvatar(playerState.name,0x456fc5);scene.add(localAvatar);
+      clock=new THREE.Clock();
+      renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastPointerX=e.clientX;lastPointerY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
+      renderer.domElement.addEventListener('pointerup',()=>dragging=false);
+      renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;cameraYaw-=(e.clientX-lastPointerX)*.006;cameraPitch=Math.max(.08,Math.min(.8,cameraPitch+(e.clientY-lastPointerY)*.003));lastPointerX=e.clientX;lastPointerY=e.clientY;});
+      addEventListener('keydown',e=>{keys.add(e.code);if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();});
+      addEventListener('keyup',e=>keys.delete(e.code));
+      document.querySelectorAll('#mobilePad button').forEach(b=>{
+        const k=b.dataset.key;
+        b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k);});
+        ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys.delete(k)));
+      });
+      addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+      animate();
+    }
 
-  $('logoutBtn').addEventListener('click', async () => {
-    const {error} = await supabase.auth.signOut();
-    if (error) return playerStatus(error.message);
-    $('playerPanel').classList.add('hidden');
-    $('authPanel').classList.remove('hidden');
-    status('Tu es déconnecté.', 'ok');
-  });
+    function animate(){
+      requestAnimationFrame(animate);if(!renderer)return;
+      const dt=Math.min(clock.getDelta(),.05);
+      const forward=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0);
+      const side=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0);
+      const moving=forward!==0||side!==0;
+      const moveYaw=cameraYaw;
+      const dx=(Math.sin(moveYaw)*forward+Math.cos(moveYaw)*side)*5*dt;
+      const dz=(Math.cos(moveYaw)*forward-Math.sin(moveYaw)*side)*5*dt;
+      playerState.x=Math.max(-48,Math.min(48,playerState.x+dx));
+      playerState.z=Math.max(-48,Math.min(48,playerState.z+dz));
+      if(moving){playerState.yaw=Math.atan2(dx,dz);localAvatar.rotation.y=playerState.yaw;}
+      if(keys.has('Space')&&onGround){jumpVelocity=7;onGround=false;}
+      if(!onGround){playerState.y+=jumpVelocity*dt;jumpVelocity-=18*dt;if(playerState.y<=0){playerState.y=0;onGround=true;jumpVelocity=0;}}
+      localAvatar.position.set(playerState.x,playerState.y,playerState.z);
+      const target=new THREE.Vector3(playerState.x,1.2+playerState.y,playerState.z);
+      const desired=new THREE.Vector3(
+        playerState.x-Math.sin(cameraYaw)*9,
+        4.2+cameraPitch*5+playerState.y,
+        playerState.z-Math.cos(cameraYaw)*9
+      );
+      camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
+      crystal.rotation.y+=dt*.5;crystal.rotation.x+=dt*.2;
+      for(const p of remotePlayers.values()){
+        p.mesh.position.lerp(new THREE.Vector3(p.x,p.y||0,p.z),Math.min(1,dt*9));
+        p.mesh.rotation.y=p.yaw||0;
+      }
+      renderer.render(scene,camera);
+      const now=performance.now();
+      if(channel&&connected&&now-lastBroadcast>90){
+        lastBroadcast=now;
+        channel.send({type:'broadcast',event:'player_state',payload:{id:user.id,name:playerState.name,x:playerState.x,z:playerState.z,y:playerState.y,yaw:playerState.yaw}});
+      }
+      if(channel&&connected&&now-lastPresence>5000){
+        lastPresence=now;
+        channel.track({id:user.id,name:playerState.name,x:playerState.x,z:playerState.z,y:playerState.y,yaw:playerState.yaw});
+      }
+    }
 
-  $('refreshBtn').addEventListener('click', async () => {
-    const {data:{user}} = await supabase.auth.getUser();
-    if (user) await loadPlayer(user);
-  });
+    async function joinRoom(){
+      channel=supabase.channel('room:eternal-legends-central-plaza',{config:{presence:{key:user.id},broadcast:{self:false}}});
+      channel.on('presence',{event:'sync'},()=>{
+        const state=channel.presenceState();const active=new Set();
+        for(const [key,entries] of Object.entries(state)){
+          const entry=entries?.[0];if(!entry||key===user.id)continue;
+          active.add(key);upsertRemote(key,entry);
+        }
+        for(const [id,p] of remotePlayers){if(!active.has(id)){scene.remove(p.mesh);remotePlayers.delete(id);}}
+        $('players').textContent='Joueurs : '+(Object.keys(state).length);
+      });
+      channel.on('broadcast',{event:'player_state'},({payload})=>{
+        if(!payload||payload.id===user.id)return;upsertRemote(payload.id,payload);
+      });
+      channel.on('broadcast',{event:'chat'},({payload})=>{
+        if(!payload||payload.id===user.id)return;addMessage(safeName(payload.name),payload.text);
+      });
+      const result=await channel.subscribe(async state=>{
+        if(state==='SUBSCRIBED'){
+          connected=true;setStatus('Connecté · Place centrale',true);
+          await channel.track({id:user.id,name:playerState.name,x:playerState.x,z:playerState.z,y:0,yaw:0});
+        }else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){
+          connected=false;setStatus('Connexion multijoueur interrompue');
+        }
+      });
+      if(result==='CHANNEL_ERROR')setStatus('Erreur Realtime : vérifie Supabase');
+    }
 
-  const {data:{session}} = await supabase.auth.getSession();
-  if (session?.user) await loadPlayer(session.user);
-  else status('Prêt. Crée un compte ou connecte-toi.', 'ok');
-</script>
+    function upsertRemote(id,data){
+      if(!remotePlayers.has(id)){
+        const mesh=makeAvatar(safeName(data.name),0xb84d59);scene.add(mesh);
+        remotePlayers.set(id,{mesh,x:Number(data.x)||0,z:Number(data.z)||0,y:Number(data.y)||0,yaw:Number(data.yaw)||0});
+      }
+      const p=remotePlayers.get(id);p.x=Number(data.x)||0;p.z=Number(data.z)||0;p.y=Number(data.y)||0;p.yaw=Number(data.yaw)||0;
+    }
+
+    function addMessage(name,text){
+      const el=document.createElement('div');el.className='msg';
+      const b=document.createElement('b');b.textContent=name+': ';
+      const span=document.createElement('span');span.textContent=String(text||'').slice(0,180);
+      el.append(b,span);$('messages').appendChild(el);$('messages').scrollTop=$('messages').scrollHeight;
+      while($('messages').children.length>60)$('messages').removeChild($('messages').firstChild);
+    }
+    $('chatForm').addEventListener('submit',async e=>{
+      e.preventDefault();const text=$('chatInput').value.trim();if(!text||!channel||!connected)return;
+      $('chatInput').value='';addMessage('Moi',text);
+      await channel.send({type:'broadcast',event:'chat',payload:{id:user.id,name:playerState.name,text}});
+    });
+    addEventListener('beforeunload',()=>{if(channel)supabase.removeChannel(channel);});
+    const {data:{session}}=await supabase.auth.getSession();
+    if(session?.user) await startGame(session.user);
+  </script>
 </body>
 </html>
