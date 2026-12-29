@@ -75,7 +75,11 @@
     .joystick-ring{width:142px;height:142px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,rgba(80,100,150,.22),rgba(10,17,39,.72));border:2px solid rgba(245,206,117,.62);box-shadow:inset 0 0 22px #0008,0 0 24px rgba(245,206,117,.12)}
     #joystickKnob{width:58px;height:58px;border-radius:50%;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(145deg,#f8e3a2,#b77c31 58%,#654329);border:2px solid #fff0bd;box-shadow:0 5px 16px #0009,inset 0 2px 5px #fff8;pointer-events:none}
     #joystick span{font-size:9px;letter-spacing:.2em;color:#f5d98d;font-weight:800;text-shadow:0 2px 5px #000}
-    @media (pointer:coarse),(max-width:1100px){#joystick{display:flex}}
+    #jumpButton{position:fixed;right:24px;bottom:32px;z-index:13;width:82px;height:82px;border-radius:50%;display:none;align-items:center;justify-content:center;flex-direction:column;gap:2px;border:2px solid rgba(255,235,180,.8);background:radial-gradient(circle at 35% 25%,#f8d98c,#b4772f 62%,#623d26);color:#241508;font-weight:900;font-size:13px;letter-spacing:.04em;box-shadow:0 8px 22px #0009,inset 0 2px 6px #fff8;touch-action:none;user-select:none;-webkit-user-select:none}
+    #jumpButton span{font-size:25px;line-height:1}
+    #jumpButton:active{transform:scale(.94);filter:brightness(1.15)}
+    @media (pointer:coarse),(max-width:1100px){#joystick{display:flex}#jumpButton{display:flex}}
+    @media(max-width:700px){#jumpButton{right:18px;bottom:225px;width:74px;height:74px;font-size:11px}#jumpButton span{font-size:22px}}
     @media(max-width:700px){#brand{top:9px;left:9px;padding:9px 11px}#brand strong{font-size:12px}#brand small{font-size:9px}#status{top:9px;right:9px;max-width:45vw;font-size:10px;padding:8px}#players{top:52px;right:9px;font-size:10px}#chat{height:205px;bottom:9px;right:9px;width:calc(100vw - 18px);padding:9px}#hud{bottom:224px;left:9px;font-size:10px;padding:9px 11px;max-width:58vw}#joystick{left:12px;bottom:225px}.joystick-ring{width:118px;height:118px}#joystickKnob{width:50px;height:50px}#authCard,#rulesCard,#accessCard{padding:22px}}
 
 
@@ -105,6 +109,7 @@
     <div class="joystick-ring"><div id="joystickKnob"></div></div>
     <span>BOUGER</span>
   </div>
+  <button id="jumpButton" type="button" aria-label="Sauter"><span>⬆</span>SAUTER</button>
 
   <button id="wardrobeToggle" type="button">✦ Ma garde-robe</button>
   <section id="wardrobe" class="panel" aria-label="Personnalisation du personnage">
@@ -180,7 +185,7 @@
     let lastBroadcast = 0, lastPresence = 0, jumpVelocity = 0, onGround = true;
     let gameHeartbeat = null, accessTicker = null, accessUntil = null, gameEntered = false;
     const HEARTBEAT_MS = 15000;
-    let joystickX = 0, joystickY = 0, joystickPointer = null;
+    let joystickX = 0, joystickY = 0, joystickPointer = null, jumpRequested = false;
 
     function setStatus(s, good=false){statusBox.textContent=s;statusBox.style.color=good?'#b9f5bd':'#ffd09b';}
     function safeName(s){return String(s||'Aventurier').replace(/[<>]/g,'').slice(0,18)||'Aventurier';}
@@ -439,6 +444,9 @@
       renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;cameraYaw-=(e.clientX-lastPointerX)*.006;cameraPitch=Math.max(.08,Math.min(.8,cameraPitch+(e.clientY-lastPointerY)*.003));lastPointerX=e.clientX;lastPointerY=e.clientY;});
       addEventListener('keydown',e=>{keys.add(e.code);if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();});
       addEventListener('keyup',e=>keys.delete(e.code));
+      const jumpButton=$('jumpButton');
+      jumpButton.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();jumpRequested=true;});
+      jumpButton.addEventListener('contextmenu',e=>e.preventDefault());
       const stick=$('joystick'), knob=$('joystickKnob'), stickBase=stick.querySelector('.joystick-ring');
       const resetStick=()=>{joystickX=0;joystickY=0;joystickPointer=null;knob.style.left='50%';knob.style.top='50%';};
       const moveStick=(e)=>{
@@ -465,7 +473,8 @@
       playerState.x=Math.max(-48,Math.min(48,playerState.x+dx));
       playerState.z=Math.max(-48,Math.min(48,playerState.z+dz));
       if(moving){playerState.yaw=Math.atan2(dx,dz);localAvatar.rotation.y=playerState.yaw;}
-      if(keys.has('Space')&&onGround){jumpVelocity=7;onGround=false;}
+      if((keys.has('Space')||jumpRequested)&&onGround){jumpVelocity=7;onGround=false;}
+      jumpRequested=false;
       if(!onGround){playerState.y+=jumpVelocity*dt;jumpVelocity-=18*dt;if(playerState.y<=0){playerState.y=0;onGround=true;jumpVelocity=0;}}
       localAvatar.position.set(playerState.x,playerState.y,playerState.z);
       const target=new THREE.Vector3(playerState.x,1.2+playerState.y,playerState.z);
