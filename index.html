@@ -38,11 +38,46 @@
     #messages{overflow:auto;flex:1;font-size:13px;line-height:1.35;padding:4px 2px}
     .msg{margin:4px 0;overflow-wrap:anywhere}.msg b{color:#f1c96e}
     #chatForm{display:flex;gap:6px;margin-top:7px}#chatForm input{margin:0;min-width:0;padding:9px}#chatForm button{padding:8px 11px}
-    #mobilePad{position:fixed;left:14px;bottom:100px;z-index:8;display:none;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,42px);gap:4px}
-    #mobilePad button{padding:0;background:#211a2bcc;border:1px solid #8a718d;font-size:18px;touch-action:none}
-    #mobilePad .up{grid-column:2}#mobilePad .left{grid-column:1;grid-row:2}#mobilePad .down{grid-column:2;grid-row:2}#mobilePad .right{grid-column:3;grid-row:2}
     #players{position:fixed;top:62px;right:14px;z-index:5;font-size:12px;padding:7px 10px}
-    @media(max-width:700px){#chat{height:210px;bottom:12px;right:10px;width:calc(100vw - 20px)}#hud{bottom:235px;left:10px}#mobilePad{display:grid;bottom:240px;left:10px}#brand{top:10px;left:10px}#status{top:10px;right:10px}}
+    @media(max-width:700px){#chat{height:205px;bottom:9px;right:9px;width:calc(100vw - 18px)}#hud{bottom:224px;left:9px}#brand{top:10px;left:10px}#status{top:10px;right:10px}}
+
+    :root{color-scheme:dark;--bg:#090b18;--panel:rgba(13,17,35,.82);--gold:#f5ce75;--red:#c13b52;--muted:#c5c9df;--line:rgba(245,206,117,.34)}
+    html,body{background:radial-gradient(ellipse at 50% 0%,#28365c 0%,#10162b 43%,#080a14 100%);font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.01em}
+    #game:after{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,10,24,.24),transparent 30%,transparent 72%,rgba(5,7,17,.36));z-index:1}
+    .panel{background:linear-gradient(145deg,rgba(23,29,55,.88),rgba(10,13,29,.88));border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.07);backdrop-filter:blur(16px)}
+    #brand{top:18px;left:18px;padding:13px 18px;border:1px solid rgba(245,206,117,.3);border-radius:16px;background:linear-gradient(135deg,rgba(18,23,44,.9),rgba(39,20,45,.8));box-shadow:0 12px 32px #0005}
+    #brand strong{font-size:17px;letter-spacing:.19em;background:linear-gradient(90deg,#fff1bc,#e8b44e);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 24px rgba(245,206,117,.12)}
+    #brand small{display:block;margin-top:3px;color:#c5cbe0;font-size:11px;letter-spacing:.06em}
+    #status{top:18px;right:18px;padding:11px 15px;border-radius:13px;font-weight:650;letter-spacing:.02em}
+    #players{top:70px;right:18px;padding:9px 13px;border-radius:12px;font-weight:650;color:#f5e7c4}
+    #hud{left:18px;bottom:18px;padding:13px 16px;border-radius:15px;line-height:1.55;border-color:rgba(126,161,231,.28);background:rgba(10,16,34,.78)}
+    #chat{right:18px;bottom:18px;width:min(350px,calc(100vw - 36px));height:290px;padding:13px;border-radius:19px;border-color:rgba(126,161,231,.3)}
+    #chatHead{font-size:13px;letter-spacing:.04em;padding:2px 2px 9px;border-bottom:1px solid rgba(255,255,255,.09)}
+    #chatCount{font-size:10px;color:#9ce7b4;background:rgba(53,155,100,.15);border:1px solid rgba(111,222,153,.22);padding:4px 8px;border-radius:30px}
+    #messages{padding:9px 4px;font-size:13px}
+    .msg{padding:7px 9px;margin:5px 0;border-radius:9px;background:rgba(255,255,255,.035)}
+    .msg b{color:#f5ce75}
+    input{border:1px solid rgba(151,165,211,.28);background:rgba(5,9,23,.78);border-radius:11px;padding:13px;color:#fff;outline:none;transition:border-color .2s,box-shadow .2s}
+    input:focus{border-color:#e8bd66;box-shadow:0 0 0 3px rgba(232,189,102,.12)}
+    button{border-radius:11px;background:linear-gradient(135deg,#d04b5c,#842a50 60%,#4c2b65);box-shadow:0 7px 18px rgba(113,28,64,.28);transition:transform .15s,filter .15s,box-shadow .15s}
+    button:hover{filter:brightness(1.13);box-shadow:0 9px 22px rgba(113,28,64,.4)}button:active{transform:translateY(1px) scale(.98)}
+    button.secondary{background:linear-gradient(135deg,#273452,#34304e);border:1px solid rgba(156,174,225,.25)}
+    #auth,#rulesGate,#accessGate{background:radial-gradient(ellipse at 50% 20%,rgba(44,55,96,.86),rgba(7,9,20,.96) 68%)}
+    #authCard,#rulesCard,#accessCard{position:relative;overflow:hidden;padding:30px;border-radius:23px;border:1px solid rgba(245,206,117,.38);box-shadow:0 25px 80px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.08)}
+    #authCard:before,#rulesCard:before,#accessCard:before{content:"✦";position:absolute;right:22px;top:15px;font-size:34px;color:rgba(245,206,117,.18);text-shadow:0 0 25px rgba(245,206,117,.2)}
+    h1{font-size:clamp(23px,4vw,30px);letter-spacing:.035em;color:#f5ce75;text-shadow:0 2px 18px rgba(245,206,117,.15)}
+    #authCard>strong{display:block;margin:10px 0;color:#f1e7d2;font-size:15px}
+    #authCard p,#rulesCard p{font-size:13px;color:#c5c9df}
+    .ruleGrid{gap:12px}.ruleTile{background:linear-gradient(145deg,rgba(48,55,91,.7),rgba(32,23,51,.8));border:1px solid rgba(245,206,117,.24);border-radius:15px;padding:16px 10px}.ruleTile strong{font-size:32px;color:#f5ce75;text-shadow:0 0 18px rgba(245,206,117,.18)}.ruleTile span{font-size:12px;color:#d9dced}
+    .ruleList{font-size:13px;color:#e3e5f2;line-height:1.7}.ruleList li{padding-left:3px;margin:5px 0}
+    #acceptRules{padding:14px;font-size:14px}
+    #joystick{position:fixed;left:22px;bottom:26px;z-index:12;display:none;flex-direction:column;align-items:center;gap:5px;touch-action:none;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 9px 18px #0009)}
+    .joystick-ring{width:142px;height:142px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,rgba(80,100,150,.22),rgba(10,17,39,.72));border:2px solid rgba(245,206,117,.62);box-shadow:inset 0 0 22px #0008,0 0 24px rgba(245,206,117,.12)}
+    #joystickKnob{width:58px;height:58px;border-radius:50%;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(145deg,#f8e3a2,#b77c31 58%,#654329);border:2px solid #fff0bd;box-shadow:0 5px 16px #0009,inset 0 2px 5px #fff8;pointer-events:none}
+    #joystick span{font-size:9px;letter-spacing:.2em;color:#f5d98d;font-weight:800;text-shadow:0 2px 5px #000}
+    @media (pointer:coarse),(max-width:1100px){#joystick{display:flex}}
+    @media(max-width:700px){#brand{top:9px;left:9px;padding:9px 11px}#brand strong{font-size:12px}#brand small{font-size:9px}#status{top:9px;right:9px;max-width:45vw;font-size:10px;padding:8px}#players{top:52px;right:9px;font-size:10px}#chat{height:205px;bottom:9px;right:9px;width:calc(100vw - 18px);padding:9px}#hud{bottom:224px;left:9px;font-size:10px;padding:9px 11px;max-width:58vw}#joystick{left:12px;bottom:225px}.joystick-ring{width:118px;height:118px}#joystickKnob{width:50px;height:50px}#authCard,#rulesCard,#accessCard{padding:22px}}
+
   </style>
 </head>
 <body>
@@ -58,22 +93,26 @@
     <form id="chatForm"><input id="chatInput" maxlength="180" placeholder="Écrire un message…" autocomplete="off"><button>Envoyer</button></form>
   </div>
 
-  <div id="mobilePad">
-    <button class="up" data-key="KeyW">▲</button>
-    <button class="left" data-key="KeyA">◀</button>
-    <button class="down" data-key="KeyS">▼</button>
-    <button class="right" data-key="KeyD">▶</button>
+  <div id="joystick" aria-label="Joystick de déplacement">
+    <div class="joystick-ring"><div id="joystickKnob"></div></div>
+    <span>BOUGER</span>
   </div>
 
   <section id="rulesGate">
     <div id="rulesCard" class="panel">
       <h1>Avant d'entrer dans le royaume</h1>
-      <p>Bienvenue dans Eternal Legends ! Pour le moment, tu peux jouer librement, sans limite de durée ni pause obligatoire.</p>
+      <p>Bienvenue dans le Royaume des Immortels. Pour le moment, profite du monde librement et prends le temps de découvrir la place centrale.</p>
+      <div class="ruleGrid">
+        <div class="ruleTile"><strong>∞</strong><span>temps de jeu libre</span></div>
+        <div class="ruleTile"><strong>10</strong><span>joueurs maximum par salle</span></div>
+      </div>
       <ul class="ruleList">
-        <li>Tu peux rester dans le royaume aussi longtemps que tu le souhaites.</li>
-        <li>Chaque salle accueille au maximum 10 joueurs.</li>
-        <li>Respecte les autres joueurs et la discussion publique.</li>
+        <li>Tu peux jouer sans limite de durée ni pause obligatoire.</li>
+        <li>Chaque salle accueille jusqu'à 10 joueurs.</li>
+        <li>Respecte les autres aventuriers dans la discussion.</li>
+        <li>Les règles pourront évoluer avec les prochaines mises à jour.</li>
       </ul>
+      <p style="font-size:12px">Bonne aventure dans Eternal Legends !</p>
       <button id="acceptRules">J'ai lu et j'accepte les règles</button>
       <div id="rulesMsg"></div>
     </div>
@@ -114,6 +153,7 @@
     let lastBroadcast = 0, lastPresence = 0, jumpVelocity = 0, onGround = true;
     let gameHeartbeat = null, accessTicker = null, accessUntil = null, gameEntered = false;
     const HEARTBEAT_MS = 15000;
+    let joystickX = 0, joystickY = 0, joystickPointer = null;
 
     function setStatus(s, good=false){statusBox.textContent=s;statusBox.style.color=good?'#b9f5bd':'#ffd09b';}
     function safeName(s){return String(s||'Aventurier').replace(/[<>]/g,'').slice(0,18)||'Aventurier';}
@@ -167,19 +207,31 @@
     }
 
     async function enterServerSession(){
-      // La limite de 2 h et la pause de 3 h sont suspendues temporairement.
-      // On conserve l'appel serveur pour vérifier la capacité de la salle.
       const {data,error}=await supabase.rpc('el_enter_game',{p_room_id:'central-plaza'});
-      if(error) throw new Error('Impossible de vérifier la salle dans Supabase : '+error.message);
-      if(data?.reason==='room_full'){
-        showAccessGate('Salle complète','Les 10 places sont occupées. Réessaie quand un joueur quittera la salle.');
+      if(error) throw new Error('Impossible de rejoindre la salle Supabase. Détail : '+error.message);
+      if(!data?.allowed){
+        const full=data?.reason==='room_full';
+        showAccessGate(full?'Salle complète':'Accès indisponible',full?'Les 10 places sont occupées. Réessaie quand un joueur quittera la salle.':'La salle ne peut pas accepter ta connexion pour le moment.');
         return false;
       }
-      // Un refus lié uniquement à l'ancien cooldown est ignoré pendant cette période.
-      gameEntered=!!data?.allowed;
+      gameEntered=true;
       $('accessGate').style.display='none';
-      $('players').textContent='Joueurs : '+(data?.room_players||1)+' / 10';
-      $('hud').textContent='Déplacement : W A S D ou flèches · Souris/doigt pour orienter la caméra · Espace pour sauter.';
+      $('players').textContent='Joueurs : '+(data.room_players||1)+' / 10';
+      $('hud').textContent='Joystick pour te déplacer · Glisse ton doigt sur le monde pour tourner la caméra.';
+      if(gameHeartbeat) clearInterval(gameHeartbeat);
+      gameHeartbeat=setInterval(async()=>{
+        try{
+          const {data:hb,error:hbError}=await supabase.rpc('el_game_heartbeat',{p_room_id:'central-plaza'});
+          if(hbError) throw hbError;
+          if(hb && hb.allowed===false){
+            clearInterval(gameHeartbeat);gameHeartbeat=null;gameEntered=false;
+            if(channel){await supabase.removeChannel(channel);channel=null;connected=false;}
+            $('chat').style.display='none';$('joystick').style.display='none';
+            showAccessGate('Connexion interrompue','Ta session de jeu a été fermée. Reconnecte-toi pour revenir dans le royaume.');
+            setStatus('Session interrompue');
+          }
+        }catch(e){console.error('Heartbeat session:',e);}
+      },HEARTBEAT_MS);
       return true;
     }
 
@@ -247,19 +299,34 @@
 
     function makeAvatar(name, color=0x5d83d6){
       const group=new THREE.Group();
-      const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.82});
-      const body=new THREE.Mesh(new THREE.BoxGeometry(.72,.9,.38),mat(color)); body.position.y=1.05; group.add(body);
-      const head=new THREE.Mesh(new THREE.BoxGeometry(.58,.58,.58),mat(0xf0c7a2)); head.position.y=1.82; group.add(head);
-      const hair=new THREE.Mesh(new THREE.BoxGeometry(.6,.17,.6),mat(0x30202a));hair.position.y=2.15;group.add(hair);
-      const legMat=mat(0x292c3b);
-      for(const x of [-.2,.2]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.25,.68,.28),legMat);leg.position.set(x,.34,0);group.add(leg);}
-      const armMat=mat(color);
-      for(const x of [-.49,.49]){const arm=new THREE.Mesh(new THREE.BoxGeometry(.23,.72,.25),armMat);arm.position.set(x,1.08,0);group.add(arm);}
+      const mat=(c,rough=.82)=>new THREE.MeshStandardMaterial({color:c,roughness:rough});
+      const skin=mat(0xc98d68), hairMat=mat(0x241a2c), eyeWhite=mat(0xfff8ec), iris=mat(0x4b8fd0,.35), dark=mat(0x24151b), gold=mat(0xe9bd63,.35);
+      const body=new THREE.Mesh(new THREE.BoxGeometry(.76,.92,.42),mat(color));body.position.y=1.05;body.castShadow=true;group.add(body);
+      // Col et petit plastron pour donner une silhouette d'aventurier.
+      const collar=new THREE.Mesh(new THREE.BoxGeometry(.43,.16,.45),gold);collar.position.set(0,1.52,0);group.add(collar);
+      const head=new THREE.Mesh(new THREE.BoxGeometry(.62,.62,.58),skin);head.position.y=1.86;head.castShadow=true;group.add(head);
+      // Chevelure en mèches arrondies, visible de face et de profil.
+      const cap=new THREE.Mesh(new THREE.BoxGeometry(.66,.2,.62),hairMat);cap.position.set(0,2.18,0);group.add(cap);
+      for(const [x,z,sc] of [[-.23,.12,.17],[0,.2,.18],[.23,.12,.17],[-.28,-.05,.14],[.28,-.05,.14]]){
+        const lock=new THREE.Mesh(new THREE.SphereGeometry(sc,10,8),hairMat);lock.position.set(x,2.13,z);group.add(lock);
+      }
+      // Yeux expressifs, sourcils, nez et sourire sur la face avant (+Z).
+      for(const x of [-.145,.145]){
+        const eye=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),eyeWhite);eye.scale.set(1,.72,.35);eye.position.set(x,1.91,.302);group.add(eye);
+        const pupil=new THREE.Mesh(new THREE.SphereGeometry(.038,10,8),iris);pupil.position.set(x,1.91,.33);group.add(pupil);
+        const shine=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),eyeWhite);shine.position.set(x-.012,1.93,.36);group.add(shine);
+        const brow=new THREE.Mesh(new THREE.BoxGeometry(.16,.035,.035),hairMat);brow.position.set(x,2.035,.31);brow.rotation.z=x<0?-.12:.12;group.add(brow);
+      }
+      const nose=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),skin);nose.scale.set(.75,1,.6);nose.position.set(0,1.82,.33);group.add(nose);
+      const smile=new THREE.Mesh(new THREE.BoxGeometry(.16,.025,.025),dark);smile.position.set(0,1.735,.315);group.add(smile);
+      // Oreilles et tenue avec manches.
+      for(const x of [-.34,.34]){const ear=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),skin);ear.scale.set(.55,1,.7);ear.position.set(x,1.86,0);group.add(ear);}
+      const legMat=mat(0x242b42),armMat=mat(color);
+      for(const x of [-.2,.2]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.26,.68,.3),legMat);leg.position.set(x,.34,0);leg.castShadow=true;group.add(leg);}
+      for(const x of [-.5,.5]){const arm=new THREE.Mesh(new THREE.BoxGeometry(.24,.7,.27),armMat);arm.position.set(x,1.08,0);arm.castShadow=true;group.add(arm);}
       const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=128;
-      const ctx=labelCanvas.getContext('2d');ctx.clearRect(0,0,512,128);ctx.font='bold 54px Arial';ctx.textAlign='center';ctx.fillStyle='#ffffff';ctx.strokeStyle='#24152c';ctx.lineWidth=10;ctx.strokeText(name,256,78);ctx.fillText(name,256,78);
-      const tex=new THREE.CanvasTexture(labelCanvas);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
-      sprite.scale.set(2.4,.6,1);sprite.position.y=2.75;group.add(sprite);
-      group.userData.parts={body,legs:group.children.filter((o,i)=>i===4||i===5)};
+      const ctx=labelCanvas.getContext('2d');ctx.clearRect(0,0,512,128);ctx.font='bold 54px Arial';ctx.textAlign='center';ctx.fillStyle='#ffffff';ctx.strokeStyle='#11182c';ctx.lineWidth=10;ctx.strokeText(name,256,78);ctx.fillText(name,256,78);
+      const tex=new THREE.CanvasTexture(labelCanvas);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sprite.scale.set(2.4,.6,1);sprite.position.y=2.78;group.add(sprite);
       return group;
     }
 
@@ -297,11 +364,16 @@
       renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;cameraYaw-=(e.clientX-lastPointerX)*.006;cameraPitch=Math.max(.08,Math.min(.8,cameraPitch+(e.clientY-lastPointerY)*.003));lastPointerX=e.clientX;lastPointerY=e.clientY;});
       addEventListener('keydown',e=>{keys.add(e.code);if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();});
       addEventListener('keyup',e=>keys.delete(e.code));
-      document.querySelectorAll('#mobilePad button').forEach(b=>{
-        const k=b.dataset.key;
-        b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k);});
-        ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys.delete(k)));
-      });
+      const stick=$('joystick'), knob=$('joystickKnob'), stickBase=stick.querySelector('.joystick-ring');
+      const resetStick=()=>{joystickX=0;joystickY=0;joystickPointer=null;knob.style.left='50%';knob.style.top='50%';};
+      const moveStick=(e)=>{
+        const r=stickBase.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,limit=r.width*.34;
+        let x=e.clientX-cx,y=e.clientY-cy;const len=Math.hypot(x,y);if(len>limit){x=x/len*limit;y=y/len*limit;}
+        joystickX=x/limit;joystickY=y/limit;knob.style.left=`calc(50% + ${x}px)`;knob.style.top=`calc(50% + ${y}px)`;
+      };
+      stick.addEventListener('pointerdown',e=>{e.preventDefault();joystickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e);});
+      stick.addEventListener('pointermove',e=>{if(e.pointerId===joystickPointer){e.preventDefault();moveStick(e);}});
+      ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stick.addEventListener(ev,resetStick));
       addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
       animate();
     }
@@ -309,8 +381,8 @@
     function animate(){
       requestAnimationFrame(animate);if(!renderer)return;
       const dt=Math.min(clock.getDelta(),.05);
-      const forward=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0);
-      const side=(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)-(keys.has('KeyD')||keys.has('ArrowRight')?1:0);
+      const forward=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-joystickY;
+      const side=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)+joystickX;
       const moving=forward!==0||side!==0;
       const moveYaw=cameraYaw;
       const dx=(Math.sin(moveYaw)*forward+Math.cos(moveYaw)*side)*5*dt;
