@@ -78,6 +78,14 @@
     @media (pointer:coarse),(max-width:1100px){#joystick{display:flex}}
     @media(max-width:700px){#brand{top:9px;left:9px;padding:9px 11px}#brand strong{font-size:12px}#brand small{font-size:9px}#status{top:9px;right:9px;max-width:45vw;font-size:10px;padding:8px}#players{top:52px;right:9px;font-size:10px}#chat{height:205px;bottom:9px;right:9px;width:calc(100vw - 18px);padding:9px}#hud{bottom:224px;left:9px;font-size:10px;padding:9px 11px;max-width:58vw}#joystick{left:12px;bottom:225px}.joystick-ring{width:118px;height:118px}#joystickKnob{width:50px;height:50px}#authCard,#rulesCard,#accessCard{padding:22px}}
 
+
+    #wardrobeToggle{position:fixed;left:18px;top:118px;z-index:8;padding:11px 15px;border:1px solid rgba(245,206,117,.5);background:linear-gradient(135deg,#28385d,#50304e);}
+    #wardrobe{position:fixed;z-index:25;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,460px);max-height:88vh;overflow:auto;padding:20px;display:none;color:#fff}
+    #wardrobe h2{margin:0 0 6px;color:#f5ce75;font-size:22px}#wardrobe p{font-size:12px;margin:5px 0 12px}
+    .lookGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lookField{display:flex;flex-direction:column;gap:5px;color:#e8e8f4;font-size:12px;font-weight:650}
+    .lookField select{width:100%;padding:11px;border-radius:10px;border:1px solid rgba(151,165,211,.35);background:#10172b;color:#fff;font:inherit}
+    #lookMsg{min-height:18px;font-size:12px;color:#f5ce75;margin-top:8px}.lookActions{display:flex;gap:8px;margin-top:10px}.lookActions button{flex:1}
+    @media(max-width:700px){#wardrobeToggle{top:105px;left:9px;padding:9px 11px;font-size:11px}#wardrobe{padding:16px}.lookGrid{gap:8px}}
   </style>
 </head>
 <body>
@@ -97,6 +105,25 @@
     <div class="joystick-ring"><div id="joystickKnob"></div></div>
     <span>BOUGER</span>
   </div>
+
+  <button id="wardrobeToggle" type="button">✦ Ma garde-robe</button>
+  <section id="wardrobe" class="panel" aria-label="Personnalisation du personnage">
+    <h2>Ma garde-robe</h2>
+    <p>Personnalise ton aventurier. Tes choix seront sauvegardés sur ton compte.</p>
+    <div class="lookGrid">
+      <label class="lookField">Coiffure<select id="lookHair"><option value="short">Courte</option><option value="curls">Bouclée</option><option value="long">Longue</option><option value="locks">Locks</option><option value="bun">Chignon</option></select></label>
+      <label class="lookField">Couleur des cheveux<select id="lookHairColor"><option value="#241a2c">Brun foncé</option><option value="#171717">Noir</option><option value="#a65d2e">Châtain</option><option value="#d6b45e">Blond</option><option value="#7c63bd">Violet</option><option value="#d65c70">Rose</option></select></label>
+      <label class="lookField">Haut / veste<select id="lookTop"><option value="#456fc5">Bleu royal</option><option value="#b83d4b">Rouge</option><option value="#242a3b">Noir</option><option value="#32866d">Vert</option><option value="#a36bc4">Violet</option><option value="#e1e1e1">Blanc</option><option value="#d59b3e">Doré</option></select></label>
+      <label class="lookField">Pantalon<select id="lookPants"><option value="#242b42">Bleu nuit</option><option value="#171717">Noir</option><option value="#526b83">Jean</option><option value="#7b4c37">Marron</option><option value="#dedede">Blanc</option></select></label>
+      <label class="lookField">Chaussures<select id="lookShoes"><option value="#e8e8e8">Blanches</option><option value="#171717">Noires</option><option value="#c34450">Rouges</option><option value="#d9ad50">Dorées</option><option value="#456fc5">Bleues</option></select></label>
+      <label class="lookField">Accessoire<select id="lookAccessory"><option value="none">Aucun</option><option value="glasses">Lunettes</option><option value="crown">Couronne</option><option value="headphones">Écouteurs</option></select></label>
+      <label class="lookField">Teint<select id="lookSkin"><option value="#c98d68">Naturel</option><option value="#8d573d">Brun</option><option value="#613b30">Foncé</option><option value="#e2b99a">Clair</option></select></label>
+      <label class="lookField">Yeux<select id="lookEyes"><option value="#4b8fd0">Bleus</option><option value="#4b8b55">Verts</option><option value="#76513a">Marron</option><option value="#777b89">Gris</option><option value="#24212b">Noirs</option></select></label>
+    </div>
+    <p>Les collections rares et les tenues d'événement arriveront avec les récompenses du jeu.</p>
+    <div class="lookActions"><button id="saveLook">Enregistrer</button><button id="closeWardrobe" class="secondary">Fermer</button></div>
+    <div id="lookMsg"></div>
+  </section>
 
   <section id="rulesGate">
     <div id="rulesCard" class="panel">
@@ -148,7 +175,7 @@
     let scene, camera, renderer, clock, localAvatar, ground, crystal;
     const remotePlayers = new Map();
     const keys = new Set();
-    const playerState = { x:0, z:3, yaw:0, y:0, name:'Aventurier' };
+    const playerState = { x:0, z:3, yaw:0, y:0, name:'Aventurier', look:null };
     let cameraYaw = 0, cameraPitch = 0.28, dragging = false, lastPointerX = 0, lastPointerY = 0;
     let lastBroadcast = 0, lastPresence = 0, jumpVelocity = 0, onGround = true;
     let gameHeartbeat = null, accessTicker = null, accessUntil = null, gameEntered = false;
@@ -217,7 +244,7 @@
       gameEntered=true;
       $('accessGate').style.display='none';
       $('players').textContent='Joueurs : '+(data.room_players||1)+' / 10';
-      $('hud').textContent='Joystick pour te déplacer · Glisse ton doigt sur le monde pour tourner la caméra.';
+      $('hud').textContent='Joystick pour te déplacer · Glisse ton doigt sur le monde pour tourner la caméra · Ma garde-robe pour personnaliser ton avatar.';
       if(gameHeartbeat) clearInterval(gameHeartbeat);
       gameHeartbeat=setInterval(async()=>{
         try{
@@ -250,6 +277,7 @@
         const admitted=await enterServerSession();
         if(!admitted){user=null;authBox.style.display='none';return;}
         playerState.name=safeName(authUser.user_metadata?.username || authUser.email?.split('@')[0] || 'Aventurier');
+        playerState.look=normalizeLook(authUser.user_metadata?.el_look || {});
         setStatus('Chargement du monde 3D…');
         init3D();
         authBox.style.display='none';
@@ -297,20 +325,35 @@
       else authBox.style.display='grid';
     };
 
-    function makeAvatar(name, color=0x5d83d6){
+    const DEFAULT_LOOK={hair:'curls',hairColor:'#241a2c',top:'#456fc5',pants:'#242b42',shoes:'#e8e8e8',accessory:'none',skin:'#c98d68',eyes:'#4b8fd0'};
+    function normalizeLook(value={}){
+      const allowed={hair:['short','curls','long','locks','bun'],accessory:['none','glasses','crown','headphones']};
+      const out={...DEFAULT_LOOK};
+      for(const key of Object.keys(out)) if(typeof value[key]==='string') out[key]=value[key];
+      if(!allowed.hair.includes(out.hair))out.hair=DEFAULT_LOOK.hair;
+      if(!allowed.accessory.includes(out.accessory))out.accessory='none';
+      for(const key of ['hairColor','top','pants','shoes','skin','eyes']) if(!/^#[0-9a-f]{6}$/i.test(out[key]))out[key]=DEFAULT_LOOK[key];
+      return out;
+    }
+    function makeAvatar(name, color=0x5d83d6, look={}){
+      look=normalizeLook(look);
       const group=new THREE.Group();
       const mat=(c,rough=.82)=>new THREE.MeshStandardMaterial({color:c,roughness:rough});
-      const skin=mat(0xc98d68), hairMat=mat(0x241a2c), eyeWhite=mat(0xfff8ec), iris=mat(0x4b8fd0,.35), dark=mat(0x24151b), gold=mat(0xe9bd63,.35);
-      const body=new THREE.Mesh(new THREE.BoxGeometry(.76,.92,.42),mat(color));body.position.y=1.05;body.castShadow=true;group.add(body);
-      // Col et petit plastron pour donner une silhouette d'aventurier.
+      const skin=mat(look.skin),hairMat=mat(look.hairColor),eyeWhite=mat(0xfff8ec),iris=mat(look.eyes,.35),dark=mat(0x24151b),gold=mat(0xe9bd63,.35);
+      const topMat=mat(look.top),pantsMat=mat(look.pants),shoeMat=mat(look.shoes);
+      const body=new THREE.Mesh(new THREE.BoxGeometry(.76,.92,.42),topMat);body.position.y=1.05;body.castShadow=true;group.add(body);
       const collar=new THREE.Mesh(new THREE.BoxGeometry(.43,.16,.45),gold);collar.position.set(0,1.52,0);group.add(collar);
       const head=new THREE.Mesh(new THREE.BoxGeometry(.62,.62,.58),skin);head.position.y=1.86;head.castShadow=true;group.add(head);
-      // Chevelure en mèches arrondies, visible de face et de profil.
-      const cap=new THREE.Mesh(new THREE.BoxGeometry(.66,.2,.62),hairMat);cap.position.set(0,2.18,0);group.add(cap);
-      for(const [x,z,sc] of [[-.23,.12,.17],[0,.2,.18],[.23,.12,.17],[-.28,-.05,.14],[.28,-.05,.14]]){
-        const lock=new THREE.Mesh(new THREE.SphereGeometry(sc,10,8),hairMat);lock.position.set(x,2.13,z);group.add(lock);
-      }
-      // Yeux expressifs, sourcils, nez et sourire sur la face avant (+Z).
+      // Coiffures interchangeables.
+      if(look.hair==='short'||look.hair==='curls'){
+        const cap=new THREE.Mesh(new THREE.BoxGeometry(.66,.2,.62),hairMat);cap.position.set(0,2.18,0);group.add(cap);
+        const count=look.hair==='curls'?7:3;
+        for(let i=0;i<count;i++){const x=(i-(count-1)/2)*.105;const lock=new THREE.Mesh(new THREE.SphereGeometry(look.hair==='curls'?.12:.09,10,8),hairMat);lock.position.set(x,2.14,.12);group.add(lock);}
+      }else if(look.hair==='long'||look.hair==='locks'){
+        const cap=new THREE.Mesh(new THREE.BoxGeometry(.66,.2,.62),hairMat);cap.position.y=2.18;group.add(cap);
+        for(const x of [-.27,-.13,0,.13,.27]){const strand=new THREE.Mesh(new THREE.CylinderGeometry(look.hair==='locks'?.055:.075,look.hair==='locks'?.06:.08,look.hair==='locks'?.72:.58,8),hairMat);strand.position.set(x,1.83,-.12);group.add(strand);}
+      }else{const bun=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),hairMat);bun.position.set(0,2.23,-.16);group.add(bun);const cap=new THREE.Mesh(new THREE.BoxGeometry(.66,.17,.62),hairMat);cap.position.y=2.15;group.add(cap);}
+      // Yeux expressifs, sourcils, nez et sourire.
       for(const x of [-.145,.145]){
         const eye=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),eyeWhite);eye.scale.set(1,.72,.35);eye.position.set(x,1.91,.302);group.add(eye);
         const pupil=new THREE.Mesh(new THREE.SphereGeometry(.038,10,8),iris);pupil.position.set(x,1.91,.33);group.add(pupil);
@@ -319,16 +362,47 @@
       }
       const nose=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),skin);nose.scale.set(.75,1,.6);nose.position.set(0,1.82,.33);group.add(nose);
       const smile=new THREE.Mesh(new THREE.BoxGeometry(.16,.025,.025),dark);smile.position.set(0,1.735,.315);group.add(smile);
-      // Oreilles et tenue avec manches.
       for(const x of [-.34,.34]){const ear=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),skin);ear.scale.set(.55,1,.7);ear.position.set(x,1.86,0);group.add(ear);}
-      const legMat=mat(0x242b42),armMat=mat(color);
-      for(const x of [-.2,.2]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.26,.68,.3),legMat);leg.position.set(x,.34,0);leg.castShadow=true;group.add(leg);}
-      for(const x of [-.5,.5]){const arm=new THREE.Mesh(new THREE.BoxGeometry(.24,.7,.27),armMat);arm.position.set(x,1.08,0);arm.castShadow=true;group.add(arm);}
+      // Pantalon, bras et chaussures.
+      for(const x of [-.2,.2]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.27,.68,.32),pantsMat);leg.position.set(x,.34,0);leg.castShadow=true;group.add(leg);const shoe=new THREE.Mesh(new THREE.BoxGeometry(.31,.16,.43),shoeMat);shoe.position.set(x,.09,.07);shoe.castShadow=true;group.add(shoe);}
+      for(const x of [-.5,.5]){const arm=new THREE.Mesh(new THREE.BoxGeometry(.24,.7,.27),topMat);arm.position.set(x,1.08,0);arm.castShadow=true;group.add(arm);}
+      // Accessoires visibles sur le visage ou la tête.
+      if(look.accessory==='glasses'){
+        for(const x of [-.145,.145]){const lens=new THREE.Mesh(new THREE.BoxGeometry(.19,.13,.035),mat(0x182338,.25));lens.position.set(x,1.91,.355);group.add(lens);}
+        const bridge=new THREE.Mesh(new THREE.BoxGeometry(.12,.025,.03),gold);bridge.position.set(0,1.91,.36);group.add(bridge);
+      }else if(look.accessory==='crown'){
+        const base=new THREE.Mesh(new THREE.BoxGeometry(.48,.07,.38),gold);base.position.set(0,2.25,0);group.add(base);
+        for(const x of [-.18,0,.18]){const point=new THREE.Mesh(new THREE.ConeGeometry(.07,.18,4),gold);point.position.set(x,2.36,0);group.add(point);}
+      }else if(look.accessory==='headphones'){
+        const band=new THREE.Mesh(new THREE.TorusGeometry(.34,.045,8,24,Math.PI),mat(0x242b42));band.rotation.z=Math.PI;band.position.set(0,2.02,0);group.add(band);
+        for(const x of [-.35,.35]){const cup=new THREE.Mesh(new THREE.BoxGeometry(.12,.2,.15),gold);cup.position.set(x,1.98,0);group.add(cup);}
+      }
       const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=128;
       const ctx=labelCanvas.getContext('2d');ctx.clearRect(0,0,512,128);ctx.font='bold 54px Arial';ctx.textAlign='center';ctx.fillStyle='#ffffff';ctx.strokeStyle='#11182c';ctx.lineWidth=10;ctx.strokeText(name,256,78);ctx.fillText(name,256,78);
       const tex=new THREE.CanvasTexture(labelCanvas);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sprite.scale.set(2.4,.6,1);sprite.position.y=2.78;group.add(sprite);
       return group;
     }
+
+    function syncWardrobeControls(){
+      const look=normalizeLook(playerState.look||{});
+      const map={hair:'lookHair',hairColor:'lookHairColor',top:'lookTop',pants:'lookPants',shoes:'lookShoes',accessory:'lookAccessory',skin:'lookSkin',eyes:'lookEyes'};
+      for(const [key,id] of Object.entries(map))$(id).value=look[key];
+    }
+    $('wardrobeToggle').onclick=()=>{$('wardrobe').style.display='block';syncWardrobeControls();};
+    $('closeWardrobe').onclick=()=>{$('wardrobe').style.display='none';};
+    $('saveLook').onclick=async()=>{
+      if(!user)return;
+      const btn=$('saveLook');btn.disabled=true;$('lookMsg').textContent='Sauvegarde…';
+      const look=normalizeLook({hair:$('lookHair').value,hairColor:$('lookHairColor').value,top:$('lookTop').value,pants:$('lookPants').value,shoes:$('lookShoes').value,accessory:$('lookAccessory').value,skin:$('lookSkin').value,eyes:$('lookEyes').value});
+      try{
+        const {data,error}=await supabase.auth.updateUser({data:{el_look:look}});if(error)throw error;
+        playerState.look=look;
+        const old=localAvatar;localAvatar=makeAvatar(playerState.name,0x456fc5,look);localAvatar.position.copy(old.position);localAvatar.rotation.copy(old.rotation);scene.remove(old);scene.add(localAvatar);
+        if(channel&&connected){const payload={id:user.id,name:playerState.name,x:playerState.x,z:playerState.z,y:playerState.y,yaw:playerState.yaw,look};channel.send({type:'broadcast',event:'player_state',payload});channel.track(payload);}
+        $('lookMsg').textContent='Tenue enregistrée sur ton compte !';
+      }catch(err){console.error('Garde-robe:',err);$('lookMsg').textContent='Sauvegarde impossible : '+(err.message||'réessaie.');}
+      finally{btn.disabled=false;}
+    };
 
     function init3D(){
       scene=new THREE.Scene();scene.background=new THREE.Color(0x91b9d1);scene.fog=new THREE.Fog(0x91b9d1,28,90);
@@ -357,7 +431,8 @@
         const trunk=new THREE.Mesh(new THREE.BoxGeometry(.55,2,.55),mat(0x68462e));trunk.position.set(x,1,z);scene.add(trunk);
         const crown=new THREE.Mesh(new THREE.BoxGeometry(2.5,2.5,2.5),mat(i%2?0x397b48:0x4c8d52));crown.position.set(x,3,z);scene.add(crown);
       }
-      localAvatar=makeAvatar(playerState.name,0x456fc5);scene.add(localAvatar);
+      localAvatar=makeAvatar(playerState.name,0x456fc5,playerState.look);scene.add(localAvatar);
+      syncWardrobeControls();
       clock=new THREE.Clock();
       renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastPointerX=e.clientX;lastPointerY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
       renderer.domElement.addEventListener('pointerup',()=>dragging=false);
@@ -385,8 +460,8 @@
       const side=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)+joystickX;
       const moving=forward!==0||side!==0;
       const moveYaw=cameraYaw;
-      const dx=(Math.sin(moveYaw)*forward+Math.cos(moveYaw)*side)*5*dt;
-      const dz=(Math.cos(moveYaw)*forward-Math.sin(moveYaw)*side)*5*dt;
+      const dx=(Math.sin(moveYaw)*forward-Math.cos(moveYaw)*side)*5*dt;
+      const dz=(Math.cos(moveYaw)*forward+Math.sin(moveYaw)*side)*5*dt;
       playerState.x=Math.max(-48,Math.min(48,playerState.x+dx));
       playerState.z=Math.max(-48,Math.min(48,playerState.z+dz));
       if(moving){playerState.yaw=Math.atan2(dx,dz);localAvatar.rotation.y=playerState.yaw;}
@@ -409,11 +484,11 @@
       const now=performance.now();
       if(channel&&connected&&now-lastBroadcast>90){
         lastBroadcast=now;
-        channel.send({type:'broadcast',event:'player_state',payload:{id:user.id,name:playerState.name,x:playerState.x,z:playerState.z,y:playerState.y,yaw:playerState.yaw}});
+        channel.send({type:'broadcast',event:'player_state',payload:{id:user.id,name:playerState.name,x:playerState.x,z:playerState.z,y:playerState.y,yaw:playerState.yaw,look:playerState.look}});
       }
       if(channel&&connected&&now-lastPresence>5000){
         lastPresence=now;
-        channel.track({id:user.id,name:playerState.name,x:playerState.x,z:playerState.z,y:playerState.y,yaw:playerState.yaw});
+        channel.track({id:user.id,name:playerState.name,x:playerState.x,z:playerState.z,y:playerState.y,yaw:playerState.yaw,look:playerState.look});
       }
     }
 
@@ -437,7 +512,7 @@
       const result=await channel.subscribe(async state=>{
         if(state==='SUBSCRIBED'){
           connected=true;setStatus('Connecté · Place centrale',true);
-          await channel.track({id:user.id,name:playerState.name,x:playerState.x,z:playerState.z,y:0,yaw:0});
+          await channel.track({id:user.id,name:playerState.name,x:playerState.x,z:playerState.z,y:0,yaw:0,look:playerState.look});
         }else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){
           connected=false;setStatus('Connexion multijoueur interrompue');
         }
@@ -447,10 +522,10 @@
 
     function upsertRemote(id,data){
       if(!remotePlayers.has(id)){
-        const mesh=makeAvatar(safeName(data.name),0xb84d59);scene.add(mesh);
-        remotePlayers.set(id,{mesh,x:Number(data.x)||0,z:Number(data.z)||0,y:Number(data.y)||0,yaw:Number(data.yaw)||0});
+        const mesh=makeAvatar(safeName(data.name),0xb84d59,data.look||{});scene.add(mesh);
+        remotePlayers.set(id,{mesh,x:Number(data.x)||0,z:Number(data.z)||0,y:Number(data.y)||0,yaw:Number(data.yaw)||0,look:JSON.stringify(normalizeLook(data.look||{}))});
       }
-      const p=remotePlayers.get(id);p.x=Number(data.x)||0;p.z=Number(data.z)||0;p.y=Number(data.y)||0;p.yaw=Number(data.yaw)||0;
+      const p=remotePlayers.get(id);const nextLook=JSON.stringify(normalizeLook(data.look||{}));if(p.look!==nextLook){const pos=p.mesh.position.clone(),rot=p.mesh.rotation.clone();scene.remove(p.mesh);p.mesh=makeAvatar(safeName(data.name),0xb84d59,data.look||{});p.mesh.position.copy(pos);p.mesh.rotation.copy(rot);scene.add(p.mesh);p.look=nextLook;}p.x=Number(data.x)||0;p.z=Number(data.z)||0;p.y=Number(data.y)||0;p.yaw=Number(data.yaw)||0;
     }
 
     function addMessage(name,text){
