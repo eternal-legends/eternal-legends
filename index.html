@@ -68,18 +68,12 @@
   <section id="rulesGate">
     <div id="rulesCard" class="panel">
       <h1>Avant d'entrer dans le royaume</h1>
-      <p>Voici les règles de temps et de capacité d'Eternal Legends. Elles sont affichées avant le lancement pour éviter toute surprise.</p>
-      <div class="ruleGrid">
-        <div class="ruleTile"><strong>2 h</strong><span>de jeu maximum</span></div>
-        <div class="ruleTile"><strong>3 h</strong><span>de pause obligatoire</span></div>
-      </div>
+      <p>Bienvenue dans Eternal Legends ! Pour le moment, tu peux jouer librement, sans limite de durée ni pause obligatoire.</p>
       <ul class="ruleList">
-        <li>Après 2 heures, la session se termine automatiquement.</li>
-        <li>Une attente de 3 heures est ensuite nécessaire avant de rejouer.</li>
-        <li>Si tu essaies de revenir trop tôt, un compte à rebours indiquera le délai restant.</li>
-        <li>Chaque salle accueillera au maximum 10 joueurs. Une place sera libérée après déconnexion.</li>
+        <li>Tu peux rester dans le royaume aussi longtemps que tu le souhaites.</li>
+        <li>Chaque salle accueille au maximum 10 joueurs.</li>
+        <li>Respecte les autres joueurs et la discussion publique.</li>
       </ul>
-      <p style="font-size:12px">Le temps et la capacité seront contrôlés côté serveur avant l'ouverture publique du jeu.</p>
       <button id="acceptRules">J'ai lu et j'accepte les règles</button>
       <div id="rulesMsg"></div>
     </div>
@@ -119,7 +113,6 @@
     let cameraYaw = 0, cameraPitch = 0.28, dragging = false, lastPointerX = 0, lastPointerY = 0;
     let lastBroadcast = 0, lastPresence = 0, jumpVelocity = 0, onGround = true;
     let gameHeartbeat = null, accessTicker = null, accessUntil = null, gameEntered = false;
-    const PLAY_LIMIT_SECONDS = 7200;
     const HEARTBEAT_MS = 15000;
 
     function setStatus(s, good=false){statusBox.textContent=s;statusBox.style.color=good?'#b9f5bd':'#ffd09b';}
@@ -174,46 +167,20 @@
     }
 
     async function enterServerSession(){
+      // La limite de 2 h et la pause de 3 h sont suspendues temporairement.
+      // On conserve l'appel serveur pour vérifier la capacité de la salle.
       const {data,error}=await supabase.rpc('el_enter_game',{p_room_id:'central-plaza'});
-      if(error) throw new Error('Protection de session non installée dans Supabase. Exécute d’abord le fichier SQL fourni. Détail : '+error.message);
-      if(!data?.allowed){
-        const until=data?.cooldown_until || null;
-        const title=data?.reason==='room_full'?'Salle complète':'Pause obligatoire';
-        const message=data?.reason==='room_full'?'Les 10 places sont occupées. Réessaie quand un joueur quittera la salle.':'Tu as atteint tes 2 heures de jeu. Tu pourras revenir après la pause obligatoire de 3 heures.';
-        showAccessGate(title,message,until);
+      if(error) throw new Error('Impossible de vérifier la salle dans Supabase : '+error.message);
+      if(data?.reason==='room_full'){
+        showAccessGate('Salle complète','Les 10 places sont occupées. Réessaie quand un joueur quittera la salle.');
         return false;
       }
-      gameEntered=true;
+      // Un refus lié uniquement à l'ancien cooldown est ignoré pendant cette période.
+      gameEntered=!!data?.allowed;
       $('accessGate').style.display='none';
-      $('players').textContent='Joueurs : '+(data.room_players||1)+' / 10';
-      $('hud').textContent='Déplacement : W A S D ou flèches · Souris/doigt pour orienter la caméra · Espace pour sauter. Temps restant : 02:00:00';
-      updatePlayTimer(Number(data.remaining_seconds)||PLAY_LIMIT_SECONDS);
-      gameHeartbeat=setInterval(async()=>{
-        try{
-          const {data:hb,error:hbError}=await supabase.rpc('el_game_heartbeat',{p_room_id:'central-plaza'});
-          if(hbError) throw hbError;
-          if(!hb?.allowed){
-            clearInterval(gameHeartbeat);gameHeartbeat=null;gameEntered=false;
-            if(channel){await supabase.removeChannel(channel);channel=null;connected=false;}
-            $('chat').style.display='none';$('mobilePad').style.display='none';
-            showAccessGate('Pause obligatoire','Tes 2 heures de jeu sont terminées. Tu pourras revenir après 3 heures.',hb?.cooldown_until);
-            setStatus('Temps de jeu terminé');
-          } else updatePlayTimer(Number(hb.remaining_seconds)||0);
-        }catch(e){console.error('Heartbeat session:',e);}
-      },HEARTBEAT_MS);
+      $('players').textContent='Joueurs : '+(data?.room_players||1)+' / 10';
+      $('hud').textContent='Déplacement : W A S D ou flèches · Souris/doigt pour orienter la caméra · Espace pour sauter.';
       return true;
-    }
-
-    let playTicker=null, displayedRemaining=7200, lastTimerTick=0;
-    function updatePlayTimer(seconds){
-      displayedRemaining=Math.max(0,seconds);lastTimerTick=Date.now();
-      if(playTicker)clearInterval(playTicker);
-      const draw=()=>{
-        const left=Math.max(0,displayedRemaining-Math.floor((Date.now()-lastTimerTick)/1000));
-        const h=String(Math.floor(left/3600)).padStart(2,'0'),m=String(Math.floor((left%3600)/60)).padStart(2,'0'),sec=String(left%60).padStart(2,'0');
-        $('hud').textContent=`Déplacement : W A S D ou flèches · Souris/doigt pour orienter la caméra · Espace pour sauter. Temps restant : ${h}:${m}:${sec}`;
-      };
-      draw();playTicker=setInterval(draw,1000);
     }
 
     async function startGame(authUser){
