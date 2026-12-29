@@ -75,11 +75,10 @@
     .joystick-ring{width:142px;height:142px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,rgba(80,100,150,.22),rgba(10,17,39,.72));border:2px solid rgba(245,206,117,.62);box-shadow:inset 0 0 22px #0008,0 0 24px rgba(245,206,117,.12)}
     #joystickKnob{width:58px;height:58px;border-radius:50%;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(145deg,#f8e3a2,#b77c31 58%,#654329);border:2px solid #fff0bd;box-shadow:0 5px 16px #0009,inset 0 2px 5px #fff8;pointer-events:none}
     #joystick span{font-size:9px;letter-spacing:.2em;color:#f5d98d;font-weight:800;text-shadow:0 2px 5px #000}
-    #jumpButton{position:fixed;right:24px;bottom:32px;z-index:13;width:82px;height:82px;border-radius:50%;display:none;align-items:center;justify-content:center;flex-direction:column;gap:2px;border:2px solid rgba(255,235,180,.8);background:radial-gradient(circle at 35% 25%,#f8d98c,#b4772f 62%,#623d26);color:#241508;font-weight:900;font-size:13px;letter-spacing:.04em;box-shadow:0 8px 22px #0009,inset 0 2px 6px #fff8;touch-action:none;user-select:none;-webkit-user-select:none}
-    #jumpButton span{font-size:25px;line-height:1}
-    #jumpButton:active{transform:scale(.94);filter:brightness(1.15)}
+    #jumpButton{position:fixed;right:24px;bottom:235px;z-index:13;width:78px;height:78px;border-radius:50%;display:none;align-items:center;justify-content:center;flex-direction:column;gap:2px;color:#fff4d1;font-weight:900;font-size:12px;letter-spacing:.08em;background:radial-gradient(circle at 35% 25%,#f7d98b,#b77c31 58%,#69401f);border:3px solid #ffedbd;box-shadow:0 7px 22px #0009,inset 0 2px 8px #fff8;touch-action:none;user-select:none;-webkit-user-select:none}
+    #jumpButton .jumpIcon{font-size:27px;line-height:1}
     @media (pointer:coarse),(max-width:1100px){#joystick{display:flex}#jumpButton{display:flex}}
-    @media(max-width:700px){#jumpButton{right:18px;bottom:225px;width:74px;height:74px;font-size:11px}#jumpButton span{font-size:22px}}
+    @media(max-width:700px){#jumpButton{right:18px;bottom:235px;width:68px;height:68px}#jumpButton .jumpIcon{font-size:23px}}
     @media(max-width:700px){#brand{top:9px;left:9px;padding:9px 11px}#brand strong{font-size:12px}#brand small{font-size:9px}#status{top:9px;right:9px;max-width:45vw;font-size:10px;padding:8px}#players{top:52px;right:9px;font-size:10px}#chat{height:205px;bottom:9px;right:9px;width:calc(100vw - 18px);padding:9px}#hud{bottom:224px;left:9px;font-size:10px;padding:9px 11px;max-width:58vw}#joystick{left:12px;bottom:225px}.joystick-ring{width:118px;height:118px}#joystickKnob{width:50px;height:50px}#authCard,#rulesCard,#accessCard{padding:22px}}
 
 
@@ -109,7 +108,7 @@
     <div class="joystick-ring"><div id="joystickKnob"></div></div>
     <span>BOUGER</span>
   </div>
-  <button id="jumpButton" type="button" aria-label="Sauter"><span>⬆</span>SAUTER</button>
+  <button id="jumpButton" type="button" aria-label="Sauter"><span class="jumpIcon">⬆</span><span>SAUTER</span></button>
 
   <button id="wardrobeToggle" type="button">✦ Ma garde-robe</button>
   <section id="wardrobe" class="panel" aria-label="Personnalisation du personnage">
@@ -185,7 +184,8 @@
     let lastBroadcast = 0, lastPresence = 0, jumpVelocity = 0, onGround = true;
     let gameHeartbeat = null, accessTicker = null, accessUntil = null, gameEntered = false;
     const HEARTBEAT_MS = 15000;
-    let joystickX = 0, joystickY = 0, joystickPointer = null, jumpRequested = false;
+    let joystickX = 0, joystickY = 0, joystickPointer = null;
+    let localBubbleUntil = 0;
 
     function setStatus(s, good=false){statusBox.textContent=s;statusBox.style.color=good?'#b9f5bd':'#ffd09b';}
     function safeName(s){return String(s||'Aventurier').replace(/[<>]/g,'').slice(0,18)||'Aventurier';}
@@ -340,6 +340,32 @@
       for(const key of ['hairColor','top','pants','shoes','skin','eyes']) if(!/^#[0-9a-f]{6}$/i.test(out[key]))out[key]=DEFAULT_LOOK[key];
       return out;
     }
+    function nowBubbleTime(){return performance.now();}
+    function showSpeechBubble(avatar, message){
+      if(!avatar) return;
+      if(avatar.userData.speechBubble){
+        avatar.remove(avatar.userData.speechBubble);
+        const oldMap=avatar.userData.speechBubble.material?.map;
+        oldMap?.dispose();avatar.userData.speechBubble.material?.dispose();
+      }
+      const canvas=document.createElement('canvas');canvas.width=640;canvas.height=220;
+      const ctx=canvas.getContext('2d');
+      ctx.fillStyle='rgba(12,18,38,.94)';ctx.strokeStyle='#f5ce75';ctx.lineWidth=7;
+      ctx.beginPath();ctx.roundRect(18,12,604,168,34);ctx.fill();ctx.stroke();
+      ctx.fillStyle='rgba(12,18,38,.96)';ctx.beginPath();ctx.moveTo(286,177);ctx.lineTo(320,214);ctx.lineTo(354,177);ctx.closePath();ctx.fill();
+      const clean=String(message||'').replace(/[<>]/g,'').slice(0,115);
+      ctx.fillStyle='#fff';ctx.font='bold 34px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+      const words=clean.split(/\s+/);const lines=[];let line='';
+      for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>540&&line){lines.push(line);line=word;}else line=test;}
+      if(line)lines.push(line);const shown=lines.slice(0,3);const lineHeight=39;const startY=96-(shown.length-1)*lineHeight/2;
+      shown.forEach((part,i)=>ctx.fillText(part,320,startY+i*lineHeight));
+      const texture=new THREE.CanvasTexture(canvas);texture.needsUpdate=true;
+      const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false,depthWrite:false}));
+      sprite.scale.set(3.35,1.15,1);sprite.position.set(0,3.75,0);sprite.renderOrder=20;
+      avatar.add(sprite);avatar.userData.speechBubble=sprite;
+      return performance.now()+4500;
+    }
+
     function makeAvatar(name, color=0x5d83d6, look={}){
       look=normalizeLook(look);
       const group=new THREE.Group();
@@ -444,10 +470,11 @@
       renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;cameraYaw-=(e.clientX-lastPointerX)*.006;cameraPitch=Math.max(.08,Math.min(.8,cameraPitch+(e.clientY-lastPointerY)*.003));lastPointerX=e.clientX;lastPointerY=e.clientY;});
       addEventListener('keydown',e=>{keys.add(e.code);if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();});
       addEventListener('keyup',e=>keys.delete(e.code));
-      const jumpButton=$('jumpButton');
-      jumpButton.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();jumpRequested=true;});
-      jumpButton.addEventListener('contextmenu',e=>e.preventDefault());
       const stick=$('joystick'), knob=$('joystickKnob'), stickBase=stick.querySelector('.joystick-ring');
+      const jumpButton=$('jumpButton');
+      const triggerJump=()=>{if(onGround){jumpVelocity=7;onGround=false;}};
+      jumpButton.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();triggerJump();});
+      jumpButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();});
       const resetStick=()=>{joystickX=0;joystickY=0;joystickPointer=null;knob.style.left='50%';knob.style.top='50%';};
       const moveStick=(e)=>{
         const r=stickBase.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,limit=r.width*.34;
@@ -473,8 +500,7 @@
       playerState.x=Math.max(-48,Math.min(48,playerState.x+dx));
       playerState.z=Math.max(-48,Math.min(48,playerState.z+dz));
       if(moving){playerState.yaw=Math.atan2(dx,dz);localAvatar.rotation.y=playerState.yaw;}
-      if((keys.has('Space')||jumpRequested)&&onGround){jumpVelocity=7;onGround=false;}
-      jumpRequested=false;
+      if(keys.has('Space')&&onGround){triggerJump();}
       if(!onGround){playerState.y+=jumpVelocity*dt;jumpVelocity-=18*dt;if(playerState.y<=0){playerState.y=0;onGround=true;jumpVelocity=0;}}
       localAvatar.position.set(playerState.x,playerState.y,playerState.z);
       const target=new THREE.Vector3(playerState.x,1.2+playerState.y,playerState.z);
@@ -488,7 +514,9 @@
       for(const p of remotePlayers.values()){
         p.mesh.position.lerp(new THREE.Vector3(p.x,p.y||0,p.z),Math.min(1,dt*9));
         p.mesh.rotation.y=p.yaw||0;
+        if(p.bubbleUntil&&nowBubbleTime()>p.bubbleUntil){p.mesh.userData.speechBubble?.parent?.remove(p.mesh.userData.speechBubble);p.mesh.userData.speechBubble=null;p.bubbleUntil=0;}
       }
+      if(localBubbleUntil&&nowBubbleTime()>localBubbleUntil){localAvatar?.userData.speechBubble?.parent?.remove(localAvatar.userData.speechBubble);if(localAvatar)localAvatar.userData.speechBubble=null;localBubbleUntil=0;}
       renderer.render(scene,camera);
       const now=performance.now();
       if(channel&&connected&&now-lastBroadcast>90){
@@ -516,7 +544,10 @@
         if(!payload||payload.id===user.id)return;upsertRemote(payload.id,payload);
       });
       channel.on('broadcast',{event:'chat'},({payload})=>{
-        if(!payload||payload.id===user.id)return;addMessage(safeName(payload.name),payload.text);
+        if(!payload||payload.id===user.id)return;
+        addMessage(safeName(payload.name),payload.text);
+        const remote=remotePlayers.get(payload.id);
+        if(remote) remote.bubbleUntil=showSpeechBubble(remote.mesh,payload.text);
       });
       const result=await channel.subscribe(async state=>{
         if(state==='SUBSCRIBED'){
@@ -547,6 +578,7 @@
     $('chatForm').addEventListener('submit',async e=>{
       e.preventDefault();const text=$('chatInput').value.trim();if(!text||!channel||!connected)return;
       $('chatInput').value='';addMessage('Moi',text);
+      localBubbleUntil=showSpeechBubble(localAvatar,text);
       await channel.send({type:'broadcast',event:'chat',payload:{id:user.id,name:playerState.name,text}});
     });
     addEventListener('pagehide',()=>{if(gameHeartbeat)clearInterval(gameHeartbeat);if(channel)supabase.removeChannel(channel);});
