@@ -21,6 +21,14 @@
     button.secondary{background:#393044;border:1px solid #695b73}button:disabled{opacity:.5;cursor:wait}
     .actions{display:flex;gap:8px;margin-top:8px}.actions button{flex:1}
     #authMsg{min-height:20px;font-size:13px;color:#ffcf9b}
+    #rulesGate{position:fixed;inset:0;display:none;place-items:center;z-index:30;background:linear-gradient(120deg,#09070df2,#1b101df2);padding:16px}
+    #rulesCard{width:min(94vw,480px);padding:24px;max-height:92vh;overflow:auto}
+    .ruleGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+    .ruleTile{background:#251b30;border:1px solid #6b526d;border-radius:12px;padding:13px;text-align:center}
+    .ruleTile strong{display:block;color:var(--gold);font-size:27px}
+    .ruleList{padding-left:20px;color:#e5dce9;line-height:1.55}
+    #acceptRules{width:100%;margin-top:12px;padding:13px}
+    #rulesMsg{min-height:20px;color:#ffcf9b;font-size:13px}
     #hud{position:fixed;left:14px;bottom:14px;z-index:6;padding:10px 12px;font-size:12px;color:#eee;max-width:min(360px,calc(100vw - 28px))}
     #chat{position:fixed;right:14px;bottom:14px;width:min(330px,calc(100vw - 28px));height:270px;z-index:7;display:flex;flex-direction:column;padding:10px}
     #chatHead{display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-weight:700;margin-bottom:6px}
@@ -54,6 +62,26 @@
     <button class="right" data-key="KeyD">▶</button>
   </div>
 
+  <section id="rulesGate">
+    <div id="rulesCard" class="panel">
+      <h1>Avant d'entrer dans le royaume</h1>
+      <p>Voici les règles de temps et de capacité d'Eternal Legends. Elles sont affichées avant le lancement pour éviter toute surprise.</p>
+      <div class="ruleGrid">
+        <div class="ruleTile"><strong>2 h</strong><span>de jeu maximum</span></div>
+        <div class="ruleTile"><strong>3 h</strong><span>de pause obligatoire</span></div>
+      </div>
+      <ul class="ruleList">
+        <li>Après 2 heures, la session se termine automatiquement.</li>
+        <li>Une attente de 3 heures est ensuite nécessaire avant de rejouer.</li>
+        <li>Si tu essaies de revenir trop tôt, un compte à rebours indiquera le délai restant.</li>
+        <li>Chaque salle accueillera au maximum 10 joueurs. Une place sera libérée après déconnexion.</li>
+      </ul>
+      <p style="font-size:12px">Le temps et la capacité seront contrôlés côté serveur avant l'ouverture publique du jeu.</p>
+      <button id="acceptRules">J'ai lu et j'accepte les règles</button>
+      <div id="rulesMsg"></div>
+    </div>
+  </section>
+
   <section id="auth">
     <div id="authCard" class="panel">
       <h1>ETERNAL LEGENDS</h1>
@@ -78,7 +106,7 @@
 
     const $ = (id) => document.getElementById(id);
     const authBox = $('auth'), authMsg = $('authMsg'), statusBox = $('status');
-    let user = null, channel = null, connected = false;
+    let user = null, channel = null, connected = false, rulesPendingUser = null, rulesPending = false;
     let scene, camera, renderer, clock, localAvatar, ground, crystal;
     const remotePlayers = new Map();
     const keys = new Set();
@@ -122,7 +150,15 @@
     supabase.auth.onAuthStateChange((_event, session)=>{ if(session?.user && !user) startGame(session.user).catch(err=>console.error(err)); });
 
     async function startGame(authUser){
-      if(user) return;
+      if(user || rulesPending) return;
+      if(authUser.user_metadata?.rules_version !== '1'){
+        rulesPending = true;
+        rulesPendingUser = authUser;
+        authBox.style.display='none';
+        $('rulesGate').style.display='grid';
+        setStatus('Lecture des règles requise');
+        return;
+      }
       try {
         user=authUser;
         playerState.name=safeName(authUser.user_metadata?.username || authUser.email?.split('@')[0] || 'Aventurier');
@@ -145,6 +181,24 @@
         throw err;
       }
     }
+
+    $('acceptRules').onclick = async () => {
+      if(!rulesPendingUser) return;
+      const btn=$('acceptRules'); btn.disabled=true; btn.textContent='Enregistrement…';
+      $('rulesMsg').textContent='Enregistrement de ton acceptation sur ton compte…';
+      try {
+        const {data,error}=await supabase.auth.updateUser({data:{rules_version:'1',rules_accepted_at:new Date().toISOString()}});
+        if(error) throw error;
+        const acceptedUser=data.user || rulesPendingUser;
+        rulesPendingUser=null; rulesPending=false;
+        $('rulesGate').style.display='none';
+        btn.disabled=false; btn.textContent="J'ai lu et j'accepte les règles";
+        await startGame(acceptedUser);
+      } catch(err) {
+        $('rulesMsg').textContent='Impossible d’enregistrer ton accord : '+(err?.message || 'réessaie.');
+        btn.disabled=false; btn.textContent="J'ai lu et j'accepte les règles";
+      }
+    };
 
     function makeAvatar(name, color=0x5d83d6){
       const group=new THREE.Group();
