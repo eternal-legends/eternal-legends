@@ -240,7 +240,22 @@
       if(data.session) await startGame(data.user);
       else authMsg.textContent='Compte créé. Vérifie ton e-mail si la confirmation est demandée, puis connecte-toi.';
     };
-    supabase.auth.onAuthStateChange((_event, session)=>{ if(session?.user && !user) startGame(session.user).catch(err=>console.error(err)); });
+    // Supabase recommande de ne pas lancer d'appel Supabase asynchrone
+    // directement depuis onAuthStateChange : cela peut bloquer l'accès au verrou d'authentification.
+    // On diffère donc le démarrage du jeu jusqu'à la fin du callback.
+    supabase.auth.onAuthStateChange((_event, session)=>{
+      if(session?.user && !user){
+        setTimeout(()=>{
+          if(session?.user && !user){
+            startGame(session.user).catch(err=>{
+              console.error('Démarrage après changement de session:',err);
+              authBox.style.display='grid';
+              authMsg.textContent='Compte connecté, mais impossible de rejoindre la place : '+(err?.message || 'réessaie.');
+            });
+          }
+        },0);
+      }
+    });
 
     function showAccessGate(title, message, until=null){
       $('accessTitle').textContent=title; $('accessText').textContent=message;
