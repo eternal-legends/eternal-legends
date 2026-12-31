@@ -77,8 +77,10 @@
     #joystick span{font-size:9px;letter-spacing:.2em;color:#f5d98d;font-weight:800;text-shadow:0 2px 5px #000}
     #jumpButton{position:fixed;right:24px;bottom:235px;z-index:13;width:78px;height:78px;border-radius:50%;display:none;align-items:center;justify-content:center;flex-direction:column;gap:2px;color:#fff4d1;font-weight:900;font-size:12px;letter-spacing:.08em;background:radial-gradient(circle at 35% 25%,#f7d98b,#b77c31 58%,#69401f);border:3px solid #ffedbd;box-shadow:0 7px 22px #0009,inset 0 2px 8px #fff8;touch-action:none;user-select:none;-webkit-user-select:none}
     #jumpButton .jumpIcon{font-size:27px;line-height:1}
-    @media (pointer:coarse),(max-width:1100px){#joystick{display:flex}#jumpButton{display:flex}}
-    @media(max-width:700px){#jumpButton{right:18px;bottom:235px;width:68px;height:68px}#jumpButton .jumpIcon{font-size:23px}}
+    #runButton{position:fixed;right:112px;bottom:235px;z-index:13;width:78px;height:78px;border-radius:50%;display:none;align-items:center;justify-content:center;flex-direction:column;gap:2px;color:#fff4d1;font-weight:900;font-size:11px;letter-spacing:.06em;background:radial-gradient(circle at 35% 25%,#f7d98b,#b77c31 58%,#69401f);border:3px solid #ffedbd;box-shadow:0 7px 22px #0009,inset 0 2px 8px #fff8;touch-action:none;user-select:none;-webkit-user-select:none}
+    #runButton.active{filter:brightness(1.25);transform:scale(.96)}
+    @media (pointer:coarse),(max-width:1100px){#joystick{display:flex}#jumpButton{display:flex}#runButton{display:flex}}
+    @media(max-width:700px){#jumpButton{right:18px;bottom:235px;width:68px;height:68px}#jumpButton .jumpIcon{font-size:23px}#runButton{right:94px;bottom:235px;width:68px;height:68px;font-size:10px}}
     @media(max-width:700px){#brand{top:9px;left:9px;padding:9px 11px}#brand strong{font-size:12px}#brand small{font-size:9px}#status{top:9px;right:9px;max-width:45vw;font-size:10px;padding:8px}#players{top:52px;right:9px;font-size:10px}#chat{height:205px;bottom:9px;right:9px;width:calc(100vw - 18px);padding:9px}#hud{bottom:224px;left:9px;font-size:10px;padding:9px 11px;max-width:58vw}#joystick{left:12px;bottom:225px}.joystick-ring{width:118px;height:118px}#joystickKnob{width:50px;height:50px}#authCard,#rulesCard,#accessCard{padding:22px}}
 
 
@@ -124,6 +126,7 @@
     <span>BOUGER</span>
   </div>
   <button id="jumpButton" type="button" aria-label="Sauter"><span class="jumpIcon">⬆</span><span>SAUTER</span></button>
+  <button id="runButton" type="button" aria-label="Courir">⚡<span>COURIR</span></button>
 
   <button id="wardrobeToggle" type="button">✦ Ma garde-robe</button>
   <section id="wardrobe" class="panel" aria-label="Personnalisation du personnage">
@@ -200,6 +203,9 @@
     let gameHeartbeat = null, accessTicker = null, accessUntil = null, gameEntered = false;
     const HEARTBEAT_MS = 15000;
     let joystickX = 0, joystickY = 0, joystickPointer = null;
+    const houseColliders = [];
+    let sprintHeld = false;
+    const PLAYER_RADIUS = 0.48;
     let localBubbleUntil = 0;
 
     function setStatus(s, good=false){statusBox.textContent=s;statusBox.style.color=good?'#b9f5bd':'#ffd09b';}
@@ -466,9 +472,11 @@
       crystal=new THREE.Mesh(new THREE.OctahedronGeometry(1.25),new THREE.MeshStandardMaterial({color:0x9c5de0,emissive:0x47166f,emissiveIntensity:.6,roughness:.25}));crystal.position.y=2.1;scene.add(crystal);
       const ring=new THREE.Mesh(new THREE.TorusGeometry(2.1,.09,8,48),mat(0xe5b85c));ring.rotation.x=Math.PI/2;ring.position.y=1.3;scene.add(ring);
       // Maisons cubiques autour de la place
+      houseColliders.length=0;
       for(let i=0;i<10;i++){
         const a=i/10*Math.PI*2, x=Math.cos(a)*21,z=Math.sin(a)*21;
         const house=new THREE.Group();house.position.set(x,0,z);house.rotation.y=-a+Math.PI/2;
+        houseColliders.push({x,z,angle:house.rotation.y,halfX:2.5,halfZ:2.25});
         const wall=new THREE.Mesh(new THREE.BoxGeometry(5,3.6,4.5),mat([0xe5d3b5,0xc9d2df,0xd7b5a8,0xc8c0df][i%4]));wall.position.y=1.8;wall.castShadow=true;house.add(wall);
         const roof=new THREE.Mesh(new THREE.ConeGeometry(3.8,2.4,4),mat(0x7d3440));roof.position.y=4.8;roof.rotation.y=Math.PI/4;roof.castShadow=true;house.add(roof);
         const door=new THREE.Mesh(new THREE.BoxGeometry(.9,1.8,.12),mat(0x56372c));door.position.set(0,.9,2.31);house.add(door);scene.add(house);
@@ -490,6 +498,13 @@
       const stick=$('joystick'), knob=$('joystickKnob'), stickBase=stick.querySelector('.joystick-ring');
       const jumpButton=$('jumpButton');
       const triggerJump=()=>{if(onGround){jumpVelocity=7;onGround=false;}};
+      const runButton=$('runButton');
+      const stopRunning=()=>{sprintHeld=false;runButton.classList.remove('active');};
+      runButton.addEventListener('pointerdown',e=>{
+        e.preventDefault();e.stopPropagation();sprintHeld=true;runButton.classList.add('active');
+        runButton.setPointerCapture(e.pointerId);
+      });
+      ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>runButton.addEventListener(ev,stopRunning));
       jumpButton.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();triggerJump();});
       jumpButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();});
       const resetStick=()=>{joystickX=0;joystickY=0;joystickPointer=null;knob.style.left='50%';knob.style.top='50%';};
@@ -505,6 +520,18 @@
       animate();
     }
 
+    function canOccupyPosition(x,z){
+      for(const h of houseColliders){
+        const dx=x-h.x, dz=z-h.z;
+        const c=Math.cos(h.angle), sn=Math.sin(h.angle);
+        const localX=c*dx-sn*dz, localZ=sn*dx+c*dz;
+        const closestX=Math.max(-h.halfX,Math.min(h.halfX,localX));
+        const closestZ=Math.max(-h.halfZ,Math.min(h.halfZ,localZ));
+        if(Math.hypot(localX-closestX,localZ-closestZ)<PLAYER_RADIUS)return false;
+      }
+      return true;
+    }
+
     function animate(){
       requestAnimationFrame(animate);if(!renderer)return;
       const dt=Math.min(clock.getDelta(),.05);
@@ -512,10 +539,14 @@
       const side=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)+joystickX;
       const moving=forward!==0||side!==0;
       const moveYaw=cameraYaw;
-      const dx=(Math.sin(moveYaw)*forward-Math.cos(moveYaw)*side)*5*dt;
-      const dz=(Math.cos(moveYaw)*forward+Math.sin(moveYaw)*side)*5*dt;
-      playerState.x=Math.max(-48,Math.min(48,playerState.x+dx));
-      playerState.z=Math.max(-48,Math.min(48,playerState.z+dz));
+      const running=sprintHeld||keys.has('ShiftLeft')||keys.has('ShiftRight');
+      const speed=running?8.5:5;
+      const dx=(Math.sin(moveYaw)*forward-Math.cos(moveYaw)*side)*speed*dt;
+      const dz=(Math.cos(moveYaw)*forward+Math.sin(moveYaw)*side)*speed*dt;
+      const nextX=Math.max(-48,Math.min(48,playerState.x+dx));
+      const nextZ=Math.max(-48,Math.min(48,playerState.z+dz));
+      if(canOccupyPosition(nextX,playerState.z))playerState.x=nextX;
+      if(canOccupyPosition(playerState.x,nextZ))playerState.z=nextZ;
       if(moving){playerState.yaw=Math.atan2(dx,dz);localAvatar.rotation.y=playerState.yaw;}
       if(keys.has('Space')&&onGround){triggerJump();}
       if(!onGround){playerState.y+=jumpVelocity*dt;jumpVelocity-=18*dt;if(playerState.y<=0){playerState.y=0;onGround=true;jumpVelocity=0;}}
