@@ -77,10 +77,8 @@
     #joystick span{font-size:9px;letter-spacing:.2em;color:#f5d98d;font-weight:800;text-shadow:0 2px 5px #000}
     #jumpButton{position:fixed;right:24px;bottom:235px;z-index:13;width:78px;height:78px;border-radius:50%;display:none;align-items:center;justify-content:center;flex-direction:column;gap:2px;color:#fff4d1;font-weight:900;font-size:12px;letter-spacing:.08em;background:radial-gradient(circle at 35% 25%,#f7d98b,#b77c31 58%,#69401f);border:3px solid #ffedbd;box-shadow:0 7px 22px #0009,inset 0 2px 8px #fff8;touch-action:none;user-select:none;-webkit-user-select:none}
     #jumpButton .jumpIcon{font-size:27px;line-height:1}
-    #runButton{position:fixed;right:112px;bottom:235px;z-index:13;width:78px;height:78px;border-radius:50%;display:none;align-items:center;justify-content:center;flex-direction:column;gap:2px;color:#fff4d1;font-weight:900;font-size:11px;letter-spacing:.06em;background:radial-gradient(circle at 35% 25%,#f7d98b,#b77c31 58%,#69401f);border:3px solid #ffedbd;box-shadow:0 7px 22px #0009,inset 0 2px 8px #fff8;touch-action:none;user-select:none;-webkit-user-select:none}
-    #runButton.active{filter:brightness(1.25);transform:scale(.96)}
-    @media (pointer:coarse),(max-width:1100px){#joystick{display:flex}#jumpButton{display:flex}#runButton{display:flex}}
-    @media(max-width:700px){#jumpButton{right:18px;bottom:235px;width:68px;height:68px}#jumpButton .jumpIcon{font-size:23px}#runButton{right:94px;bottom:235px;width:68px;height:68px;font-size:10px}}
+    @media (pointer:coarse),(max-width:1100px){#joystick{display:flex}#jumpButton{display:flex}}
+    @media(max-width:700px){#jumpButton{right:18px;bottom:235px;width:68px;height:68px}#jumpButton .jumpIcon{font-size:23px}}
     @media(max-width:700px){#brand{top:9px;left:9px;padding:9px 11px}#brand strong{font-size:12px}#brand small{font-size:9px}#status{top:9px;right:9px;max-width:45vw;font-size:10px;padding:8px}#players{top:52px;right:9px;font-size:10px}#chat{height:205px;bottom:9px;right:9px;width:calc(100vw - 18px);padding:9px}#hud{bottom:224px;left:9px;font-size:10px;padding:9px 11px;max-width:58vw}#joystick{left:12px;bottom:225px}.joystick-ring{width:118px;height:118px}#joystickKnob{width:50px;height:50px}#authCard,#rulesCard,#accessCard{padding:22px}}
 
 
@@ -126,7 +124,6 @@
     <span>BOUGER</span>
   </div>
   <button id="jumpButton" type="button" aria-label="Sauter"><span class="jumpIcon">⬆</span><span>SAUTER</span></button>
-  <button id="runButton" type="button" aria-label="Courir">⚡<span>COURIR</span></button>
 
   <button id="wardrobeToggle" type="button">✦ Ma garde-robe</button>
   <section id="wardrobe" class="panel" aria-label="Personnalisation du personnage">
@@ -203,9 +200,6 @@
     let gameHeartbeat = null, accessTicker = null, accessUntil = null, gameEntered = false;
     const HEARTBEAT_MS = 15000;
     let joystickX = 0, joystickY = 0, joystickPointer = null;
-    const houseColliders = [];
-    let sprintHeld = false;
-    const PLAYER_RADIUS = 0.48;
     let localBubbleUntil = 0;
 
     function setStatus(s, good=false){statusBox.textContent=s;statusBox.style.color=good?'#b9f5bd':'#ffd09b';}
@@ -397,7 +391,16 @@
       const topMat=mat(look.top),pantsMat=mat(look.pants),shoeMat=mat(look.shoes);
       const body=new THREE.Mesh(new THREE.BoxGeometry(.76,.92,.42),topMat);body.position.y=1.05;body.castShadow=true;group.add(body);
       const collar=new THREE.Mesh(new THREE.BoxGeometry(.43,.16,.45),gold);collar.position.set(0,1.52,0);group.add(collar);
-      const head=new THREE.Mesh(new THREE.BoxGeometry(.62,.62,.58),skin);head.position.y=1.86;head.castShadow=true;group.add(head);
+      // Visage stylisé « poupée fashion » : joues douces, front large et menton fin.
+      const faceShape=new THREE.Shape();
+      faceShape.moveTo(-.22,.28);
+      faceShape.bezierCurveTo(-.34,.34,-.39,.18,-.36,-.02);
+      faceShape.bezierCurveTo(-.34,-.23,-.20,-.39,0,-.43);
+      faceShape.bezierCurveTo(.20,-.39,.34,-.23,.36,-.02);
+      faceShape.bezierCurveTo(.39,.18,.34,.34,.22,.28);
+      faceShape.bezierCurveTo(.12,.34,-.12,.34,-.22,.28);
+      const faceGeo=new THREE.ExtrudeGeometry(faceShape,{depth:.42,bevelEnabled:true,bevelSegments:5,steps:1,bevelSize:.025,bevelThickness:.035,curveSegments:18});
+      const head=new THREE.Mesh(faceGeo,skin);head.position.set(0,1.88,-.21);head.castShadow=true;group.add(head);
       // Coiffures interchangeables.
       if(look.hair==='short'||look.hair==='curls'){
         const cap=new THREE.Mesh(new THREE.BoxGeometry(.66,.2,.62),hairMat);cap.position.set(0,2.18,0);group.add(cap);
@@ -407,19 +410,38 @@
         const cap=new THREE.Mesh(new THREE.BoxGeometry(.66,.2,.62),hairMat);cap.position.y=2.18;group.add(cap);
         for(const x of [-.27,-.13,0,.13,.27]){const strand=new THREE.Mesh(new THREE.CylinderGeometry(look.hair==='locks'?.055:.075,look.hair==='locks'?.06:.08,look.hair==='locks'?.72:.58,8),hairMat);strand.position.set(x,1.83,-.12);group.add(strand);}
       }else{const bun=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),hairMat);bun.position.set(0,2.23,-.16);group.add(bun);const cap=new THREE.Mesh(new THREE.BoxGeometry(.66,.17,.62),hairMat);cap.position.y=2.15;group.add(cap);}
-      // Yeux expressifs, sourcils, nez et sourire.
+      // Grands yeux brillants, liner, cils et sourcils dessinés.
+      const linerMat=mat(0x21131b), lashMat=mat(0x171018), blushMat=new THREE.MeshStandardMaterial({color:0xe97882,transparent:true,opacity:.38,roughness:.9});
       for(const x of [-.145,.145]){
-        const eye=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),eyeWhite);eye.scale.set(1,.72,.35);eye.position.set(x,1.91,.302);group.add(eye);
-        const pupil=new THREE.Mesh(new THREE.SphereGeometry(.038,10,8),iris);pupil.position.set(x,1.91,.33);group.add(pupil);
-        const shine=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),eyeWhite);shine.position.set(x-.012,1.93,.36);group.add(shine);
-        const brow=new THREE.Mesh(new THREE.BoxGeometry(.16,.035,.035),hairMat);brow.position.set(x,2.035,.31);brow.rotation.z=x<0?-.12:.12;group.add(brow);
+        const eye=new THREE.Mesh(new THREE.SphereGeometry(.105,16,12),eyeWhite);eye.scale.set(1,.82,.34);eye.position.set(x,1.93,.245);group.add(eye);
+        const irisBall=new THREE.Mesh(new THREE.SphereGeometry(.061,14,12),iris);irisBall.position.set(x,1.925,.282);group.add(irisBall);
+        const pupil=new THREE.Mesh(new THREE.SphereGeometry(.031,12,10),dark);pupil.position.set(x,1.925,.306);group.add(pupil);
+        const shine=new THREE.Mesh(new THREE.SphereGeometry(.021,10,8),eyeWhite);shine.position.set(x-.018,1.95,.329);group.add(shine);
+        const upper=new THREE.Mesh(new THREE.BoxGeometry(.205,.025,.025),linerMat);upper.position.set(x,2.012,.274);upper.rotation.z=x<0?.12:-.12;group.add(upper);
+        for(let k=0;k<3;k++){const lash=new THREE.Mesh(new THREE.BoxGeometry(.018,.075,.018),lashMat);lash.position.set(x+(x<0?-.065:.065)+(k-1)*.025,2.035,.27);lash.rotation.z=x<0?-.38:.38;group.add(lash);}
+        const brow=new THREE.Mesh(new THREE.BoxGeometry(.19,.045,.04),hairMat);brow.position.set(x,2.105,.245);brow.rotation.z=x<0?-.16:.16;group.add(brow);
+        const cheek=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),blushMat);cheek.scale.set(1,.55,.12);cheek.position.set(x*1.72,1.79,.255);group.add(cheek);
       }
-      const nose=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),skin);nose.scale.set(.75,1,.6);nose.position.set(0,1.82,.33);group.add(nose);
-      const smile=new THREE.Mesh(new THREE.BoxGeometry(.16,.025,.025),dark);smile.position.set(0,1.735,.315);group.add(smile);
+      const nose=new THREE.Mesh(new THREE.SphereGeometry(.043,12,10),skin);nose.scale.set(.72,1,.62);nose.position.set(0,1.82,.285);group.add(nose);
+      // Lèvres rouges légèrement pulpeuses, avec reflet brillant.
+      const lipMat=mat(0xc51e3a,.34), lipShine=mat(0xff9aa9,.25);
+      const upperLip=new THREE.Mesh(new THREE.SphereGeometry(.09,14,10),lipMat);upperLip.scale.set(1.25,.48,.35);upperLip.position.set(0,1.715,.276);group.add(upperLip);
+      const lowerLip=new THREE.Mesh(new THREE.SphereGeometry(.085,14,10),lipMat);lowerLip.scale.set(1.12,.58,.38);lowerLip.position.set(0,1.685,.282);group.add(lowerLip);
+      const lipGlint=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),lipShine);lipGlint.position.set(-.025,1.704,.315);group.add(lipGlint);
       for(const x of [-.34,.34]){const ear=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),skin);ear.scale.set(.55,1,.7);ear.position.set(x,1.86,0);group.add(ear);}
-      // Pantalon, bras et chaussures.
-      for(const x of [-.2,.2]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.27,.68,.32),pantsMat);leg.position.set(x,.34,0);leg.castShadow=true;group.add(leg);const shoe=new THREE.Mesh(new THREE.BoxGeometry(.31,.16,.43),shoeMat);shoe.position.set(x,.09,.07);shoe.castShadow=true;group.add(shoe);}
-      for(const x of [-.5,.5]){const arm=new THREE.Mesh(new THREE.BoxGeometry(.24,.7,.27),topMat);arm.position.set(x,1.08,0);arm.castShadow=true;group.add(arm);}
+      // Squelette articulé : pivots d'épaules et de hanches pour animer la marche.
+      const rig={legs:[],arms:[]};
+      for(const x of [-.2,.2]){
+        const hip=new THREE.Group();hip.position.set(x,.68,0);group.add(hip);
+        const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.145,.43,4,8),pantsMat);leg.position.y=-.31;leg.castShadow=true;hip.add(leg);
+        const shoe=new THREE.Mesh(new THREE.BoxGeometry(.31,.16,.43),shoeMat);shoe.position.set(0,-.61,.07);shoe.castShadow=true;hip.add(shoe);rig.legs.push(hip);
+      }
+      for(const x of [-.5,.5]){
+        const shoulder=new THREE.Group();shoulder.position.set(x,1.42,0);group.add(shoulder);
+        const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.125,.43,4,8),topMat);arm.position.y=-.35;arm.castShadow=true;shoulder.add(arm);rig.arms.push(shoulder);
+      }
+      group.userData.rig=rig;
+      group.userData.animate=(phase,amount=1)=>{const r=group.userData.rig;if(!r)return;for(let i=0;i<2;i++){const swing=Math.sin(phase+(i*Math.PI))*0.62*amount;r.legs[i].rotation.x=swing;r.arms[i].rotation.x=-swing*.82;}};
       // Accessoires visibles sur le visage ou la tête.
       if(look.accessory==='glasses'){
         for(const x of [-.145,.145]){const lens=new THREE.Mesh(new THREE.BoxGeometry(.19,.13,.035),mat(0x182338,.25));lens.position.set(x,1.91,.355);group.add(lens);}
@@ -472,11 +494,9 @@
       crystal=new THREE.Mesh(new THREE.OctahedronGeometry(1.25),new THREE.MeshStandardMaterial({color:0x9c5de0,emissive:0x47166f,emissiveIntensity:.6,roughness:.25}));crystal.position.y=2.1;scene.add(crystal);
       const ring=new THREE.Mesh(new THREE.TorusGeometry(2.1,.09,8,48),mat(0xe5b85c));ring.rotation.x=Math.PI/2;ring.position.y=1.3;scene.add(ring);
       // Maisons cubiques autour de la place
-      houseColliders.length=0;
       for(let i=0;i<10;i++){
         const a=i/10*Math.PI*2, x=Math.cos(a)*21,z=Math.sin(a)*21;
         const house=new THREE.Group();house.position.set(x,0,z);house.rotation.y=-a+Math.PI/2;
-        houseColliders.push({x,z,angle:house.rotation.y,halfX:2.5,halfZ:2.25});
         const wall=new THREE.Mesh(new THREE.BoxGeometry(5,3.6,4.5),mat([0xe5d3b5,0xc9d2df,0xd7b5a8,0xc8c0df][i%4]));wall.position.y=1.8;wall.castShadow=true;house.add(wall);
         const roof=new THREE.Mesh(new THREE.ConeGeometry(3.8,2.4,4),mat(0x7d3440));roof.position.y=4.8;roof.rotation.y=Math.PI/4;roof.castShadow=true;house.add(roof);
         const door=new THREE.Mesh(new THREE.BoxGeometry(.9,1.8,.12),mat(0x56372c));door.position.set(0,.9,2.31);house.add(door);scene.add(house);
@@ -498,13 +518,6 @@
       const stick=$('joystick'), knob=$('joystickKnob'), stickBase=stick.querySelector('.joystick-ring');
       const jumpButton=$('jumpButton');
       const triggerJump=()=>{if(onGround){jumpVelocity=7;onGround=false;}};
-      const runButton=$('runButton');
-      const stopRunning=()=>{sprintHeld=false;runButton.classList.remove('active');};
-      runButton.addEventListener('pointerdown',e=>{
-        e.preventDefault();e.stopPropagation();sprintHeld=true;runButton.classList.add('active');
-        runButton.setPointerCapture(e.pointerId);
-      });
-      ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>runButton.addEventListener(ev,stopRunning));
       jumpButton.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();triggerJump();});
       jumpButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();});
       const resetStick=()=>{joystickX=0;joystickY=0;joystickPointer=null;knob.style.left='50%';knob.style.top='50%';};
@@ -520,18 +533,6 @@
       animate();
     }
 
-    function canOccupyPosition(x,z){
-      for(const h of houseColliders){
-        const dx=x-h.x, dz=z-h.z;
-        const c=Math.cos(h.angle), sn=Math.sin(h.angle);
-        const localX=c*dx-sn*dz, localZ=sn*dx+c*dz;
-        const closestX=Math.max(-h.halfX,Math.min(h.halfX,localX));
-        const closestZ=Math.max(-h.halfZ,Math.min(h.halfZ,localZ));
-        if(Math.hypot(localX-closestX,localZ-closestZ)<PLAYER_RADIUS)return false;
-      }
-      return true;
-    }
-
     function animate(){
       requestAnimationFrame(animate);if(!renderer)return;
       const dt=Math.min(clock.getDelta(),.05);
@@ -539,18 +540,15 @@
       const side=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)+joystickX;
       const moving=forward!==0||side!==0;
       const moveYaw=cameraYaw;
-      const running=sprintHeld||keys.has('ShiftLeft')||keys.has('ShiftRight');
-      const speed=running?8.5:5;
-      const dx=(Math.sin(moveYaw)*forward-Math.cos(moveYaw)*side)*speed*dt;
-      const dz=(Math.cos(moveYaw)*forward+Math.sin(moveYaw)*side)*speed*dt;
-      const nextX=Math.max(-48,Math.min(48,playerState.x+dx));
-      const nextZ=Math.max(-48,Math.min(48,playerState.z+dz));
-      if(canOccupyPosition(nextX,playerState.z))playerState.x=nextX;
-      if(canOccupyPosition(playerState.x,nextZ))playerState.z=nextZ;
+      const dx=(Math.sin(moveYaw)*forward-Math.cos(moveYaw)*side)*5*dt;
+      const dz=(Math.cos(moveYaw)*forward+Math.sin(moveYaw)*side)*5*dt;
+      playerState.x=Math.max(-48,Math.min(48,playerState.x+dx));
+      playerState.z=Math.max(-48,Math.min(48,playerState.z+dz));
       if(moving){playerState.yaw=Math.atan2(dx,dz);localAvatar.rotation.y=playerState.yaw;}
       if(keys.has('Space')&&onGround){triggerJump();}
       if(!onGround){playerState.y+=jumpVelocity*dt;jumpVelocity-=18*dt;if(playerState.y<=0){playerState.y=0;onGround=true;jumpVelocity=0;}}
       localAvatar.position.set(playerState.x,playerState.y,playerState.z);
+      localAvatar.userData.animate?.(performance.now()*.009,moving?1:0.08);
       const target=new THREE.Vector3(playerState.x,1.2+playerState.y,playerState.z);
       const desired=new THREE.Vector3(
         playerState.x-Math.sin(cameraYaw)*9,
@@ -562,6 +560,8 @@
       for(const p of remotePlayers.values()){
         p.mesh.position.lerp(new THREE.Vector3(p.x,p.y||0,p.z),Math.min(1,dt*9));
         p.mesh.rotation.y=p.yaw||0;
+        const movingRemote=Math.hypot(p.x-p.mesh.position.x,p.z-p.mesh.position.z)>.025;
+        p.mesh.userData.animate?.(performance.now()*.009,movingRemote?1:0.08);
         updateSpeechBubble(p.mesh);
       }
       updateSpeechBubble(localAvatar);
